@@ -5,6 +5,7 @@ const Notification = require("../models/Notification");
 
 const {
   sendAppointmentConfirmation,
+  sendAppointmentCompletedEmail,
 } = require("../services/emailService");
 
 
@@ -297,6 +298,17 @@ const updateAppointmentStatus = async (
       });
     }
 
+    const previousStatus =
+      appointment.status;
+
+      if (previousStatus === status) {
+        return res.status(400).json({
+          message:
+            `Appointment is already marked as ${status}`,
+        });
+      }
+
+
     // Kontrollo që appointment-i i takon këtij doktori
     if (
       appointment.doctor.toString() !==
@@ -374,6 +386,45 @@ const updateAppointmentStatus = async (
         notificationError.message
       );
     }
+
+          // ==============================
+      // SEND COMPLETED EMAIL TO PATIENT
+      // ==============================
+
+      if (
+        status === "completed" &&
+        previousStatus !== "completed"
+      ) {
+        try {
+          const patient = await User.findById(
+            appointment.patient
+          ).select("name email");
+
+          if (!patient) {
+            console.error(
+              "Completed email patient not found"
+            );
+          } else {
+            await sendAppointmentCompletedEmail({
+              email: patient.email,
+              patientName: patient.name,
+              doctorName:
+                appointment.doctorName,
+              specialty:
+                appointment.specialty,
+              date: appointment.date,
+              time: appointment.time,
+              appointmentId:
+                appointment._id,
+            });
+          }
+        } catch (emailError) {
+          console.error(
+            "Appointment completed email error:",
+            emailError.message
+          );
+        }
+      }
 
     return res.status(200).json({
       message:

@@ -20,6 +20,56 @@ function Home() {
   const sliderRef = useRef(null);
   const [appointmentSuccess, setAppointmentSuccess] = useState("");
 
+  const [featuredDoctors, setFeaturedDoctors] =
+  useState([]);
+
+  const [doctorsLoading, setDoctorsLoading] =
+  useState(true);
+
+    // =========================
+  // LOAD FEATURED DOCTORS
+  // =========================
+
+  useEffect(() => {
+    const fetchFeaturedDoctors = async () => {
+      try {
+        setDoctorsLoading(true);
+
+        const response = await fetch(
+          "http://localhost:5000/api/doctors"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error(
+            "Could not load featured doctors:",
+            data.message
+          );
+          return;
+        }
+
+        const realDoctors =
+          data.doctors || [];
+
+        // Për momentin shfaqim deri në 4
+        // doktorë realë të aprovuar.
+        setFeaturedDoctors(
+          realDoctors.slice(0, 4)
+        );
+      } catch (error) {
+        console.error(
+          "Load featured doctors error:",
+          error
+        );
+      } finally {
+        setDoctorsLoading(false);
+      }
+    };
+
+    fetchFeaturedDoctors();
+  }, []);
+
   useEffect(() => {
     const successMessage = sessionStorage.getItem("appointmentSuccess");
 
@@ -303,16 +353,55 @@ function Home() {
     },
   ];
 
-    const handleServiceClick = (
-    specialty
-  ) => {
-    sessionStorage.setItem(
-      "doctorSpecialtyFilter",
+      const handleServiceClick = (
       specialty
-    );
+    ) => {
+      sessionStorage.setItem(
+        "doctorSpecialtyFilter",
+        specialty
+      );
 
-    window.location.href = "/doctors";
-  };
+      window.location.href = "/doctors";
+    };
+
+
+    // =========================
+    // BOOK SELECTED DOCTOR
+    // =========================
+
+    const handleBookDoctor = (doctor) => {
+      const user = JSON.parse(
+        localStorage.getItem("user") ||
+          sessionStorage.getItem("user") ||
+          "null"
+      );
+
+      if (!user) {
+        window.location.href = "/login";
+        return;
+      }
+
+      sessionStorage.setItem(
+        "selectedDoctor",
+        JSON.stringify({
+          id: doctor._id,
+
+          name:
+            doctor.user?.name ||
+            "Doctor",
+
+          specialties:
+            doctor.specialties?.length > 0
+              ? doctor.specialties
+              : doctor.specialty
+              ? [doctor.specialty]
+              : [],
+        })
+      );
+
+      window.location.href =
+        "/book-appointment";
+    };
 
   return (
     <main>
@@ -454,163 +543,163 @@ function Home() {
           </button>
         </div>
       </section>
+            
+            {/* FEATURED DOCTORS */}
 
-        {/* POPULAR DOCTORS */}
-          <section className="popular-doctors">
-            <div className="section-title">
-              <p>Our Specialists</p>
-              <h2>Most Popular Doctors</h2>
+        <section className="popular-doctors">
+          <div className="section-title">
+            <p>Our Specialists</p>
+
+            <h2>Featured Doctors</h2>
+
+            <span className="featured-doctors-subtitle">
+              Meet some of our verified healthcare
+              professionals.
+            </span>
+          </div>
+
+          {doctorsLoading ? (
+            <div className="home-doctors-state">
+              Loading doctors...
             </div>
-
+          ) : featuredDoctors.length === 0 ? (
+            <div className="home-doctors-state">
+              No doctors are currently available.
+            </div>
+          ) : (
             <div className="doctors-grid">
+              {featuredDoctors.map(
+                (doctor) => {
+                  const doctorName =
+                    doctor.user?.name ||
+                    "Doctor";
 
-              <div className="doctor-card">
-                <div className="doctor-image">
-                  <img src="/doctor1.jpg" alt="Doctor profile" />
-                </div>
+                  const specialties =
+                    doctor.specialties?.length >
+                    0
+                      ? doctor.specialties
+                      : doctor.specialty
+                      ? [doctor.specialty]
+                      : [];
 
-                <div className="doctor-info">
-                  <span className="doctor-specialty">Cardiologist</span>
-                  <h3>Dr. Emmanuel Wilson</h3>
+                  const initial =
+                    doctorName
+                      .charAt(0)
+                      .toUpperCase();
 
-                  <div className="doctor-rating">
-                    <span>★</span>
-                    <strong>4.9</strong>
-                    <small>(120 reviews)</small>
-                  </div>
-
-                  <p className="availability">
-                    ● Available today
-                  </p>
-
-                  <div className="doctor-buttons">
-                    <button className="profile-btn">
-                      View Profile
-                    </button>
-
-                    <button
-                      className="doctor-book-btn"
-                      onClick={handleBookAppointment}
+                  return (
+                    <div
+                      className="doctor-card"
+                      key={doctor._id}
                     >
-                      Book
-                    </button>
-                  </div>
-                </div>
-              </div>
+                      {/* AVATAR */}
 
+                      <div className="doctor-image doctor-avatar-image">
+                        <div className="doctor-list-avatar">
+                          {initial}
+                        </div>
+                      </div>
 
-              <div className="doctor-card">
-                <div className="doctor-image">
-                  <img src="/doctor2.jpg" alt="Doctor profile" />
-                </div>
+                      {/* INFO */}
 
-                <div className="doctor-info">
-                  <span className="doctor-specialty">Dermatologist</span>
-                  <h3>Dr. James Carter</h3>
+                      <div className="doctor-info">
 
-                  <div className="doctor-rating">
-                    <span>★</span>
-                    <strong>4.8</strong>
-                    <small>(98 reviews)</small>
-                  </div>
+                        <div className="doctor-specialties">
+                          {specialties.map(
+                            (specialty) => (
+                              <span
+                                className="doctor-specialty"
+                                key={specialty}
+                              >
+                                {specialty}
+                              </span>
+                            )
+                          )}
+                        </div>
 
-                  <p className="availability">
-                    ● Available today
-                  </p>
+                        <h3>
+                          {doctorName}
+                        </h3>
 
-                  <div className="doctor-buttons">
-                    <button className="profile-btn">
-                      View Profile
-                    </button>
+                        <p className="doctor-location">
+                          📍{" "}
+                          {doctor.location ||
+                            "Location not provided"}
+                        </p>
 
-                    <button
-                      className="doctor-book-btn"
-                      onClick={handleBookAppointment}
-                    >
-                      Book
-                    </button>
-                  </div>
-                </div>
-              </div>
+                        <p className="doctor-experience">
+                          {doctor.experience || 0}{" "}
+                          {Number(
+                            doctor.experience
+                          ) === 1
+                            ? "year"
+                            : "years"}{" "}
+                          of experience
+                        </p>
 
+                        {/* RATING */}
 
-              <div className="doctor-card">
-                <div className="doctor-image">
-                  <img src="/doctor3.jpg" alt="Doctor profile" />
-                </div>
+                        <div className="doctor-rating">
+                          <span className="doctor-rating-star">
+                            ★
+                          </span>
 
-                <div className="doctor-info">
-                  <span className="doctor-specialty">Dentist</span>
-                  <h3>Dr. Samed Miller</h3>
+                          <strong>
+                            {Number(doctor.rating || 0).toFixed(1)}
+                          </strong>
 
-                  <div className="doctor-rating">
-                    <span>★</span>
-                    <strong>4.9</strong>
-                    <small>(86 reviews)</small>
-                  </div>
+                          <small>
+                            ({doctor.reviews || 0}{" "}
+                            {Number(doctor.reviews) === 1
+                              ? "review"
+                              : "reviews"})
+                          </small>
+                        </div>
 
-                  <p className="availability">
-                    ● Available today
-                  </p>
+                        <p className="availability">
+                          ● Verified doctor
+                        </p>
 
-                  <div className="doctor-buttons">
-                    <button className="profile-btn">
-                      View Profile
-                    </button>
+                        <div className="doctor-buttons">
+                          <button
+                            type="button"
+                            className="profile-btn"
+                          >
+                            View Profile
+                          </button>
 
-                    <button
-                      className="doctor-book-btn"
-                      onClick={handleBookAppointment}
-                    >
-                      Book
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-
-              <div className="doctor-card">
-                <div className="doctor-image">
-                  <img src="/doctor4.jpg" alt="Doctor profile" />
-                </div>
-
-                <div className="doctor-info">
-                  <span className="doctor-specialty">Neurologist</span>
-                  <h3>Dr. Sarah Brown</h3>
-
-                  <div className="doctor-rating">
-                    <span>★</span>
-                    <strong>4.7</strong>
-                    <small>(74 reviews)</small>
-                  </div>
-
-                  <p className="availability">
-                    ● Available today
-                  </p>
-
-                  <div className="doctor-buttons">
-                    <button className="profile-btn">
-                      View Profile
-                    </button>
-
-                    <button
-                      className="doctor-book-btn"
-                      onClick={handleBookAppointment}
-                    >
-                      Book
-                    </button>
-                  </div>
-                </div>
-              </div>
-
+                          <button
+                            type="button"
+                            className="doctor-book-btn"
+                            onClick={() =>
+                              handleBookDoctor(
+                                doctor
+                              )
+                            }
+                          >
+                            Book
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+              )}
             </div>
+          )}
 
-            <div className="view-all-doctors">
-              <button onClick={() => window.location.href = "/doctors"}>
-                View All Doctors
-              </button>
-            </div>
-          </section>
+          <div className="view-all-doctors">
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href =
+                  "/doctors";
+              }}
+            >
+              View All Doctors
+            </button>
+          </div>
+        </section>
 
         {/* HOW IT WORKS */}
         <section className="how-it-works">

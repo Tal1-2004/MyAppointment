@@ -177,6 +177,252 @@ MyAppointment
   });
 };
 
+// ==============================
+// APPOINTMENT COMPLETED EMAIL
+// ==============================
+
+const sendAppointmentCompletedEmail = async ({
+  email,
+  patientName,
+  doctorName,
+  specialty,
+  date,
+  time,
+  appointmentId,
+}) => {
+  const formattedDate =
+    new Date(date).toLocaleDateString(
+      "en-GB",
+      {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }
+    );
+
+  const reviewUrl =
+    `http://localhost:5173/appointments/${appointmentId}/review`;
+
+  await transporter.sendMail({
+    from:
+      `"MyAppointment" <${process.env.EMAIL_USER}>`,
+
+    to: email,
+
+    subject:
+      "How was your appointment? - MyAppointment",
+
+    text: `
+Thank you for choosing MyAppointment!
+
+Hi ${patientName},
+
+Your appointment with ${doctorName} has been completed.
+
+Appointment details:
+Doctor: ${doctorName}
+Specialty: ${specialty}
+Time: ${time}
+Date: ${formattedDate}
+
+We would love to hear about your experience.
+
+Rate your appointment:
+${reviewUrl}
+
+Your feedback helps us improve MyAppointment and helps other patients.
+
+Thank you,
+MyAppointment
+    `,
+
+    html: `
+      <div style="
+        background:#f0fdf7;
+        padding:40px 20px;
+        font-family:Arial,sans-serif;
+        color:#263b3a;
+      ">
+        <div style="
+          max-width:600px;
+          margin:auto;
+          background:#ffffff;
+          border:1px solid #e1eee9;
+          border-radius:16px;
+          overflow:hidden;
+        ">
+
+          <div style="
+            background:#18a875;
+            padding:24px;
+            text-align:center;
+            color:white;
+          ">
+            <h1 style="
+              margin:0;
+              font-size:24px;
+            ">
+              MyAppointment
+            </h1>
+
+            <p style="
+              margin:8px 0 0;
+            ">
+              Thank you for your visit
+            </p>
+          </div>
+
+          <div style="
+            padding:32px;
+          ">
+
+            <div style="
+              text-align:center;
+              margin-bottom:28px;
+            ">
+              <div style="
+                width:56px;
+                height:56px;
+                margin:auto;
+                background:#ecfdf5;
+                color:#18a875;
+                border-radius:50%;
+                line-height:56px;
+                font-size:27px;
+                font-weight:bold;
+              ">
+                ✓
+              </div>
+
+              <h2 style="
+                color:#16332b;
+                margin:16px 0 7px;
+              ">
+                Appointment completed
+              </h2>
+
+              <p style="
+                color:#64748b;
+                margin:0;
+                line-height:1.6;
+              ">
+                Thank you for choosing
+                MyAppointment, ${patientName}.
+              </p>
+            </div>
+
+            <div style="
+              border:1px solid #e5eee9;
+              border-radius:12px;
+              overflow:hidden;
+              margin-bottom:25px;
+            ">
+
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
+                <strong>Doctor:</strong>
+                ${doctorName}
+              </div>
+
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
+                <strong>Specialty:</strong>
+                ${specialty}
+              </div>
+
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
+                <strong>Time:</strong>
+                ${time}
+              </div>
+
+              <div style="
+                padding:14px 18px;
+              ">
+                <strong>Date:</strong>
+                ${formattedDate}
+              </div>
+
+            </div>
+
+            <div style="
+              padding:22px;
+              background:#f8faf9;
+              border-radius:12px;
+              text-align:center;
+            ">
+
+              <h3 style="
+                margin:0 0 8px;
+                color:#183a31;
+              ">
+                How was your experience?
+              </h3>
+
+              <div style="
+                color:#f5b301;
+                font-size:27px;
+                letter-spacing:3px;
+                margin:12px 0;
+              ">
+                ★★★★★
+              </div>
+
+              <p style="
+                color:#64748b;
+                font-size:14px;
+                line-height:1.6;
+                margin:0 0 18px;
+              ">
+                Rate your appointment and
+                leave a comment or feedback.
+                Your experience can help us
+                improve and help other patients.
+              </p>
+
+              <a
+                href="${reviewUrl}"
+                style="
+                  display:inline-block;
+                  padding:12px 22px;
+                  background:#18a875;
+                  color:#ffffff;
+                  text-decoration:none;
+                  border-radius:9px;
+                  font-weight:bold;
+                  font-size:14px;
+                "
+              >
+                Rate Your Visit
+              </a>
+            </div>
+
+          </div>
+
+          <div style="
+            padding:18px;
+            background:#f8faf9;
+            color:#94a3b8;
+            text-align:center;
+            font-size:12px;
+          ">
+            MyAppointment • Thank you for
+            trusting us with your healthcare
+          </div>
+
+        </div>
+      </div>
+    `,
+  });
+};
+
 module.exports = {
   sendAppointmentConfirmation,
+   sendAppointmentCompletedEmail,
 };

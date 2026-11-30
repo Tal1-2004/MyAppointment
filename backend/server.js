@@ -14,6 +14,7 @@ const appointmentRoutes = require("./routes/appointmentRoutes");
 const doctorRoutes = require("./routes/doctorRoutes");
 const notificationRoutes =
   require("./routes/notificationRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");  
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use(
 app.get("/", (req, res) => {
   res.send("API Working");
 });
+app.use("/api/reviews", reviewRoutes);
 
 const PORT = process.env.PORT || 5000;
 

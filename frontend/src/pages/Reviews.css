@@ -1,0 +1,126 @@
+.review-page {
+  min-height: 100vh;
+  background: #f6f8fc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.review-card {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+}
+
+.review-icon {
+  width: 55px;
+  height: 55px;
+  background: #fff5d6;
+  color: #f5b301;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.review-card h1 {
+  margin: 0;
+  font-size: 30px;
+  color: #1e293b;
+}
+
+.review-subtitle {
+  color: #64748b;
+  margin-top: 8px;
+  margin-bottom: 32px;
+}
+
+.review-section {
+  margin-bottom: 25px;
+}
+
+.review-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.review-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.star {
+  border: none;
+  background: transparent;
+  color: #d7dce3;
+  font-size: 38px;
+  cursor: pointer;
+  padding: 0;
+  transition: 0.2s ease;
+}
+
+.star:hover {
+  transform: scale(1.12);
+}
+
+.star.active {
+  color: #f5b301;
+}
+
+.rating-text {
+  display: block;
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.review-section textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 14px 16px;
+  border: 1px solid #dbe1ea;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.review-section textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.character-count {
+  text-align: right;
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.submit-review-btn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.submit-review-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
