@@ -102,8 +102,8 @@ function Navbar() {
           Home
         </a>
 
-        <a href="#services">
-          Services
+        <a href="/doctors">
+            Doctors
         </a>
 
         <a

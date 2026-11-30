@@ -70,6 +70,250 @@ function Home() {
         }
       }
     };
+
+      // =========================
+  // MEDICAL SERVICES
+  // =========================
+
+  const medicalServices = [
+    {
+      label: "General Medicine",
+      value: "General Practitioner",
+      icon: "🩺",
+      description:
+        "General medical consultations and routine health checkups.",
+    },
+    {
+      label: "Family Medicine",
+      value: "Family Physician",
+      icon: "🏥",
+      description:
+        "Ongoing healthcare for individuals and families.",
+    },
+    {
+      label: "Cardiology",
+      value: "Cardiologist",
+      icon: "❤️",
+      description:
+        "Professional consultations and care for your heart health.",
+    },
+    {
+      label: "Dermatology",
+      value: "Dermatologist",
+      icon: "✨",
+      description:
+        "Professional care for your skin, hair, and nails.",
+    },
+    {
+      label: "Dentistry",
+      value: "Dentist",
+      icon: "🦷",
+      description:
+        "Dental examinations, treatments, and oral healthcare.",
+    },
+    {
+      label: "Neurology",
+      value: "Neurologist",
+      icon: "🧠",
+      description:
+        "Specialist consultations for neurological health concerns.",
+    },
+    {
+      label: "Paediatrics",
+      value: "Paediatrician",
+      icon: "🧸",
+      description:
+        "Healthcare services and medical checkups for children.",
+    },
+    {
+      label: "Ophthalmology",
+      value: "Ophthalmologist",
+      icon: "👁️",
+      description:
+        "Eye examinations and specialist care for your vision.",
+    },
+    {
+      label: "Orthopaedics",
+      value: "Orthopaedist",
+      icon: "🦴",
+      description:
+        "Care for bones, joints, muscles, and mobility problems.",
+    },
+    {
+      label: "Gynaecology",
+      value: "Gynaecologist",
+      icon: "🌸",
+      description:
+        "Specialist consultations and reproductive healthcare.",
+    },
+    {
+      label: "Psychiatry",
+      value: "Psychiatrist",
+      icon: "💬",
+      description:
+        "Professional mental health assessment and care.",
+    },
+    {
+      label: "Urology",
+      value: "Urologist",
+      icon: "🩺",
+      description:
+        "Specialist care for urinary and urological conditions.",
+    },
+    {
+      label: "Oncology",
+      value: "Oncologist",
+      icon: "🎗️",
+      description:
+        "Specialist consultations for cancer-related healthcare.",
+    },
+    {
+      label: "Radiology",
+      value: "Radiologist",
+      icon: "🔬",
+      description:
+        "Medical imaging and specialist diagnostic services.",
+    },
+    {
+      label: "Surgery",
+      value: "Surgeon",
+      icon: "🏥",
+      description:
+        "Surgical consultations and specialist care.",
+    },
+    {
+      label: "Endocrinology",
+      value: "Endocrinologist",
+      icon: "🧬",
+      description:
+        "Care for hormonal and metabolic health conditions.",
+    },
+    {
+      label: "Gastroenterology",
+      value: "Gastroenterologist",
+      icon: "🩺",
+      description:
+        "Specialist care for digestive system health.",
+    },
+    {
+      label: "Pulmonology",
+      value: "Pulmonologist",
+      icon: "🫁",
+      description:
+        "Specialist consultations for lung and respiratory health.",
+    },
+    {
+      label: "Nephrology",
+      value: "Nephrologist",
+      icon: "🩺",
+      description:
+        "Specialist care for kidney health and related conditions.",
+    },
+    {
+      label: "Rheumatology",
+      value: "Rheumatologist",
+      icon: "🦴",
+      description:
+        "Care for joints and rheumatic health conditions.",
+    },
+    {
+      label: "Haematology",
+      value: "Haematologist",
+      icon: "🩸",
+      description:
+        "Specialist consultations for blood-related conditions.",
+    },
+    {
+      label: "Allergology",
+      value: "Allergist",
+      icon: "🌿",
+      description:
+        "Diagnosis and specialist care for allergies.",
+    },
+    {
+      label: "Immunology",
+      value: "Immunologist",
+      icon: "🛡️",
+      description:
+        "Specialist care for immune system conditions.",
+    },
+    {
+      label: "Infectious Diseases",
+      value: "Infectious Disease Specialist",
+      icon: "🦠",
+      description:
+        "Specialist consultations for infectious diseases.",
+    },
+    {
+      label: "ENT",
+      value: "Otolaryngologist",
+      icon: "👂",
+      description:
+        "Care for ear, nose, and throat conditions.",
+    },
+    {
+      label: "Plastic Surgery",
+      value: "Plastic Surgeon",
+      icon: "🏥",
+      description:
+        "Plastic and reconstructive surgery consultations.",
+    },
+    {
+      label: "Vascular Surgery",
+      value: "Vascular Surgeon",
+      icon: "🩸",
+      description:
+        "Specialist surgical care for vascular conditions.",
+    },
+    {
+      label: "Neurosurgery",
+      value: "Neurosurgeon",
+      icon: "🧠",
+      description:
+        "Specialist surgical care for neurological conditions.",
+    },
+    {
+      label: "Anaesthesiology",
+      value: "Anaesthesiologist",
+      icon: "💉",
+      description:
+        "Anaesthesia and perioperative medical care.",
+    },
+    {
+      label: "Emergency Medicine",
+      value: "Emergency Medicine Physician",
+      icon: "🚑",
+      description:
+        "Medical care for urgent and emergency health needs.",
+    },
+    {
+      label: "Sports Medicine",
+      value: "Sports Medicine Physician",
+      icon: "🏃",
+      description:
+        "Care for sports injuries, movement, and physical performance.",
+    },
+    {
+      label:
+        "Physical Medicine & Rehabilitation",
+      value: "Physiatrist",
+      icon: "♿",
+      description:
+        "Rehabilitation care focused on mobility and recovery.",
+    },
+  ];
+
+    const handleServiceClick = (
+    specialty
+  ) => {
+    sessionStorage.setItem(
+      "doctorSpecialtyFilter",
+      specialty
+    );
+
+    window.location.href = "/doctors";
+  };
+
   return (
     <main>
             {appointmentSuccess && (
@@ -127,97 +371,90 @@ function Home() {
         </div>
       </section>
 
-      {/* SERVICES */}
-        <section className="services" id="services">
-          <div className="section-title">
-            <p>Our Services</p>
-            <h2>Healthcare for you and your family</h2>
+        {/* SERVICES */}
+
+      <section className="services" id="services">
+        <div className="section-title">
+          <p>Our Services</p>
+
+          <h2>
+            Find care by medical specialty
+          </h2>
+
+          <span className="services-subtitle">
+            Choose a medical specialty to find
+            available doctors.
+          </span>
+        </div>
+
+        <div className="services-slider-wrapper">
+
+          {/* LEFT */}
+
+          <button
+            type="button"
+            className="slider-btn slider-left"
+            onClick={() =>
+              scrollServices("left")
+            }
+            aria-label="Previous services"
+          >
+            ‹
+          </button>
+
+          {/* CARDS */}
+
+          <div
+            className="service-cards"
+            ref={sliderRef}
+          >
+            {medicalServices.map(
+              (service) => (
+                <button
+                  type="button"
+                  className="service-card service-card-clickable"
+                  key={service.value}
+                  onClick={() =>
+                    handleServiceClick(
+                      service.value
+                    )
+                  }
+                >
+                  <div className="service-icon">
+                    {service.icon}
+                  </div>
+
+                  <h3>
+                    {service.label}
+                  </h3>
+
+                  <p>
+                    {service.description}
+                  </p>
+
+                  <span className="service-card-action">
+                    Find Doctors →
+                  </span>
+                </button>
+              )
+            )}
           </div>
 
-          <div className="services-slider-wrapper">
-            <button
-              className="slider-btn slider-left"
-              onClick={() => scrollServices("left")}
-              aria-label="Previous services"
-            >
-              ‹
-            </button>
+          {/* RIGHT */}
 
-            <div className="service-cards" ref={sliderRef}>
-              <div className="service-card">
-                <div className="service-icon">🩺</div>
-                <h3>General Checkup</h3>
-                <p>
-                  Schedule regular health checkups with experienced doctors.
-                </p>
-              </div>
+          <button
+            type="button"
+            className="slider-btn slider-right"
+            onClick={() =>
+              scrollServices("right")
+            }
+            aria-label="Next services"
+          >
+            ›
+          </button>
+        </div>
+      </section>
 
-              <div className="service-card">
-                <div className="service-icon">❤️</div>
-                <h3>Cardiology</h3>
-                <p>
-                  Professional consultations and care for your heart health.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">🦷</div>
-                <h3>Dental Care</h3>
-                <p>
-                  Book dental appointments and keep your smile healthy.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">🧴</div>
-                <h3>Dermatology</h3>
-                <p>
-                  Get professional care for your skin, hair, and nails.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">👶</div>
-                <h3>Pediatrics</h3>
-                <p>
-                  Healthcare services and medical checkups for children.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">🧠</div>
-                <h3>Neurology</h3>
-                <p>
-                  Specialist consultations for neurological health concerns.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">🦴</div>
-                <h3>Orthopedics</h3>
-                <p>
-                  Care for bones, joints, muscles, and mobility problems.
-                </p>
-              </div>
-
-              <div className="service-card">
-                <div className="service-icon">👁️</div>
-                <h3>Ophthalmology</h3>
-                <p>
-                  Eye examinations and specialist care for your vision.
-                </p>
-              </div>
-            </div>
-
-            <button
-              className="slider-btn slider-right"
-              onClick={() => scrollServices("right")}
-              aria-label="Next services"
-            >
-              ›
-            </button>
-          </div>
-        </section>
         {/* POPULAR DOCTORS */}
           <section className="popular-doctors">
             <div className="section-title">

@@ -867,3 +867,99 @@ body {
     width: auto;
   }
 }
+.service-card-clickable {
+  font-family: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  appearance: none;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.service-card-clickable:hover {
+  transform: translateY(-4px);
+
+  border-color: #acdcd5;
+
+  box-shadow:
+    0 12px 28px
+    rgba(15, 155, 142, 0.1);
+}
+
+.service-card-action {
+  display: inline-block;
+
+  margin-top: 14px;
+
+  color: #0f8f83;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.service-card-clickable:hover
+  .service-card-action {
+  color: #08766d;
+}
+/* =========================
+   CLICKABLE SERVICES
+========================= */
+
+.services-subtitle {
+  display: block;
+
+  margin-top: 8px;
+
+  color: #81909e;
+
+  font-size: 13px;
+}
+
+.service-card-clickable {
+  flex-shrink: 0;
+
+  font-family: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  appearance: none;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.service-card-clickable:hover {
+  transform: translateY(-4px);
+
+  border-color: #acdcd5;
+
+  box-shadow:
+    0 12px 28px
+    rgba(15, 155, 142, 0.1);
+}
+
+.service-card-action {
+  display: inline-block;
+
+  margin-top: 14px;
+
+  color: #0f8f83;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.service-card-clickable:hover
+  .service-card-action {
+  color: #08766d;
+}

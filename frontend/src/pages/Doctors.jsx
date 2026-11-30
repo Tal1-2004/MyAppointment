@@ -18,9 +18,25 @@ function Doctors() {
     useState("");
 
   const [
-    selectedSpecialty,
-    setSelectedSpecialty,
-  ] = useState("All");
+      selectedSpecialty,
+      setSelectedSpecialty,
+    ] = useState(() => {
+      const savedSpecialty =
+        sessionStorage.getItem(
+          "doctorSpecialtyFilter"
+        );
+
+      if (savedSpecialty) {
+        sessionStorage.removeItem(
+          "doctorSpecialtyFilter"
+        );
+
+        return savedSpecialty;
+      }
+
+      return "All";
+    });
+
 
   const [searchTerm, setSearchTerm] =
     useState("");
@@ -485,10 +501,21 @@ function Doctors() {
   // SECTION TITLE
   // =========================
 
+  const selectedSpecialtyData =
+    allSpecialties.find(
+      (specialty) =>
+        specialty.value ===
+        selectedSpecialty
+    );
+
+  const selectedSpecialtyLabel =
+    selectedSpecialtyData?.label ||
+    selectedSpecialty;
+
   const doctorsSectionTitle =
     selectedSpecialty === "All"
       ? "Recommended Doctors"
-      : `${selectedSpecialty} Specialists`;
+      : `${selectedSpecialtyLabel} Specialists`;
 
   // =========================
   // JSX
@@ -700,10 +727,9 @@ function Doctors() {
             <div className="doctors-results-header">
               <div>
                 <p>
-                  {selectedSpecialty ===
-                  "All"
+                  {selectedSpecialty === "All"
                     ? "Top matches for you"
-                    : selectedSpecialty}
+                    : selectedSpecialtyLabel}
                 </p>
 
                 <h2>
@@ -746,10 +772,9 @@ function Doctors() {
                 <div>🔍</div>
 
                 <h3>
-                  {selectedSpecialty ===
-                  "All"
+                  {selectedSpecialty === "All"
                     ? "No matching doctors"
-                    : `No ${selectedSpecialty} doctors yet`}
+                    : `No ${selectedSpecialtyLabel} doctors yet`}
                 </h3>
 
                 <p>
