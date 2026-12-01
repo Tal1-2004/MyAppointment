@@ -354,25 +354,10 @@ function Doctors() {
             );
 
           const matchesSearch =
-            !normalisedSearch ||
-            doctorName
-              .toLowerCase()
-              .includes(
-                normalisedSearch
-              ) ||
-            specialties.some(
-              (specialty) =>
-                specialty
-                  .toLowerCase()
-                  .includes(
-                    normalisedSearch
-                  )
-            ) ||
-            (doctor.location || "")
-              .toLowerCase()
-              .includes(
-                normalisedSearch
-              );
+          !normalisedSearch ||
+          doctorName
+            .toLowerCase()
+            .includes(normalisedSearch);
 
           return (
             matchesSpecialty &&
@@ -824,12 +809,20 @@ function Doctors() {
                         key={doctor._id}
                       >
 
-                        {/* AVATAR */}
+                        {/* PROFILE IMAGE */}
 
                         <div className="doctor-image doctor-avatar-image">
-                          <div className="doctor-list-avatar">
-                            {initial}
-                          </div>
+                          {doctor.profileImage ? (
+                            <img
+                              src={`http://localhost:5000/${doctor.profileImage}`}
+                              alt={doctorName}
+                              className="doctor-profile-image"
+                            />
+                          ) : (
+                            <div className="doctor-list-avatar">
+                              {initial}
+                            </div>
+                          )}
                         </div>
 
                         <div className="doctor-info">

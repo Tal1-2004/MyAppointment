@@ -459,3 +459,23 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+.appointment-highlighted {
+  border: 2px solid #18a875;
+  background: #f0fdf7;
+
+  box-shadow:
+    0 0 0 4px rgba(24, 168, 117, 0.1),
+    0 12px 30px rgba(24, 58, 49, 0.1);
+
+  animation: appointmentHighlight 0.7s ease;
+}
+
+@keyframes appointmentHighlight {
+  from {
+    transform: scale(0.985);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}

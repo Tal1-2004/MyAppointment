@@ -777,3 +777,53 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.doctor-photo-preview img,
+.doctor-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.doctor-photo-position-control {
+  margin: 18px 0;
+  padding: 15px;
+
+  background: #f7fbf9;
+  border: 1px solid #dfece7;
+  border-radius: 12px;
+}
+
+.doctor-photo-position-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 12px;
+}
+
+.doctor-photo-position-header strong {
+  color: #29453d;
+  font-size: 13px;
+}
+
+.doctor-photo-position-header span {
+  color: #168b64;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.doctor-photo-position-control input {
+  width: 100%;
+  accent-color: #18a875;
+  cursor: pointer;
+}
+
+.doctor-photo-position-labels {
+  display: flex;
+  justify-content: space-between;
+
+  margin-top: 6px;
+
+  color: #7a8b85;
+  font-size: 11px;
+}

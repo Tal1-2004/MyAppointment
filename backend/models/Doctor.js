@@ -54,6 +54,13 @@ const doctorSchema = new mongoose.Schema(
       default: "",
     },
 
+    profileImagePosition: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 50,
+    },
+
     appointmentDuration: {
       type: Number,
       enum: [15, 30, 45, 60],

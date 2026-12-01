@@ -396,6 +396,8 @@ function Home() {
               : doctor.specialty
               ? [doctor.specialty]
               : [],
+
+          location: doctor.location || "",
         })
       );
 
@@ -592,13 +594,21 @@ function Home() {
                       className="doctor-card"
                       key={doctor._id}
                     >
-                      {/* AVATAR */}
+                     {/* PROFILE IMAGE */}
 
-                      <div className="doctor-image doctor-avatar-image">
+                    <div className="doctor-image doctor-avatar-image">
+                      {doctor.profileImage ? (
+                        <img
+                          src={`http://localhost:5000/${doctor.profileImage}`}
+                          alt={doctorName}
+                          className="doctor-profile-image"
+                        />
+                      ) : (
                         <div className="doctor-list-avatar">
                           {initial}
                         </div>
-                      </div>
+                      )}
+                    </div>
 
                       {/* INFO */}
 
@@ -645,12 +655,14 @@ function Home() {
                           </span>
 
                           <strong>
-                            {Number(doctor.rating || 0).toFixed(1)}
+                            {Number(
+                              doctor.averageRating || 0
+                            ).toFixed(1)}
                           </strong>
 
                           <small>
-                            ({doctor.reviews || 0}{" "}
-                            {Number(doctor.reviews) === 1
+                            ({doctor.reviewCount || 0}{" "}
+                            {Number(doctor.reviewCount) === 1
                               ? "review"
                               : "reviews"})
                           </small>
@@ -662,10 +674,14 @@ function Home() {
 
                         <div className="doctor-buttons">
                           <button
-                            type="button"
-                            className="profile-btn"
-                          >
-                            View Profile
+                              type="button"
+                              className="profile-btn"
+                              onClick={() => {
+                                window.location.href =
+                                  `/doctor/${doctor.user?._id}`;
+                              }}
+                            >
+                              View Profile
                           </button>
 
                           <button

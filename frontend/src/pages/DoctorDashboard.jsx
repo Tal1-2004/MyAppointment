@@ -780,11 +780,20 @@ function DoctorDashboard() {
                                 ? "notification-item"
                                 : "notification-item notification-unread"
                             }
-                            onClick={() =>
-                              markNotificationAsRead(
-                                notification._id
-                              )
-                            }
+                            onClick={async () => {
+                                await markNotificationAsRead(
+                                  notification._id
+                                );
+
+                                const appointmentId =
+                                  notification.appointment?._id ||
+                                  notification.appointment;
+
+                                if (appointmentId) {
+                                  window.location.href =
+                                    `/doctor-appointments?appointment=${appointmentId}`;
+                                }
+                              }}
                           >
                             <span className="notification-item-icon">
                               {notification.type ===

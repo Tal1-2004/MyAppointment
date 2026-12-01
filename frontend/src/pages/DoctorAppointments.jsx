@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import "./DoctorAppointments.css";
 
 function DoctorAppointments() {
+
+  const params = new URLSearchParams(
+  window.location.search
+  );
+
+  const highlightedAppointmentId =
+    params.get("appointment");
+
   const user = JSON.parse(
     localStorage.getItem("user") ||
       sessionStorage.getItem("user")
@@ -63,6 +71,42 @@ function DoctorAppointments() {
 
     fetchAppointments();
   }, [user?.id]);
+
+      // =========================
+    // HIGHLIGHT APPOINTMENT
+    // =========================
+
+    useEffect(() => {
+      if (
+        loading ||
+        !highlightedAppointmentId
+      ) {
+        return;
+      }
+
+      setActiveFilter("all");
+
+      const timer = setTimeout(() => {
+        const appointmentElement =
+          document.getElementById(
+            `appointment-${highlightedAppointmentId}`
+          );
+
+        if (appointmentElement) {
+          appointmentElement.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }
+      }, 100);
+
+      return () => {
+        clearTimeout(timer);
+      };
+    }, [
+      loading,
+      highlightedAppointmentId,
+    ]);
 
   // =========================
   // UPDATE STATUS
@@ -282,7 +326,13 @@ function DoctorAppointments() {
               (appointment) => (
                 <article
                   key={appointment._id}
-                  className="doctor-full-appointment-card"
+                  id={`appointment-${appointment._id}`}
+                  className={
+                    appointment._id ===
+                    highlightedAppointmentId
+                      ? "doctor-full-appointment-card appointment-highlighted"
+                      : "doctor-full-appointment-card"
+                  }
                 >
 
                   {/* PATIENT */}

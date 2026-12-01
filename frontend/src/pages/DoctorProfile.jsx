@@ -40,6 +40,16 @@ function DoctorProfile() {
   const [temporaryPreview, setTemporaryPreview] =
     useState("");
 
+    const [
+      profileImagePosition,
+      setProfileImagePosition,
+    ] = useState(50);
+
+    const [
+      temporaryImagePosition,
+      setTemporaryImagePosition,
+    ] = useState(50);
+
   const locations = [
     "Prishtina",
     "Prizren",
@@ -118,6 +128,10 @@ function DoctorProfile() {
 
         setDoctor(data.doctor);
         setProfileImage(null);
+
+        setProfileImagePosition(
+          data.doctor.profileImagePosition ?? 50
+        );
 
         setImagePreview(
           getProfileImageUrl(
@@ -218,6 +232,11 @@ function DoctorProfile() {
   const openPhotoModal = () => {
     setTemporaryImage(null);
     setTemporaryPreview(imagePreview);
+
+    setTemporaryImagePosition(
+      profileImagePosition
+    );
+
     setPhotoModalOpen(true);
     setMessage("");
   };
@@ -263,25 +282,36 @@ function DoctorProfile() {
     setMessage("");
   };
 
-  const confirmPhoto = () => {
-    if (!temporaryImage) {
+    const confirmPhoto = () => {
+    if (
+      !temporaryImage &&
+      !temporaryPreview
+    ) {
       setMessage(
         "Please choose an image first."
       );
       return;
     }
 
-    // Fotoja shfaqet në profil,
-    // por ruhet në backend vetëm me Save Changes
-    setProfileImage(temporaryImage);
-    setImagePreview(temporaryPreview);
+    if (temporaryImage) {
+      setProfileImage(
+        temporaryImage
+      );
+
+      setImagePreview(
+        temporaryPreview
+      );
+    }
+
+    setProfileImagePosition(
+      temporaryImagePosition
+    );
 
     setTemporaryImage(null);
     setTemporaryPreview("");
     setPhotoModalOpen(false);
     setMessage("");
   };
-
   // =========================
   // CANCEL EDIT
   // =========================
@@ -310,6 +340,10 @@ function DoctorProfile() {
     });
 
     setProfileImage(null);
+
+    setProfileImagePosition(
+      doctor.profileImagePosition ?? 50
+    );
 
     setImagePreview(
       getProfileImageUrl(
@@ -392,6 +426,11 @@ function DoctorProfile() {
     formData.bio.trim()
   );
 
+  profileData.append(
+    "profileImagePosition",
+    profileImagePosition
+  );
+
   // Nëse është zgjedhur foto e re
   if (profileImage) {
     profileData.append(
@@ -428,6 +467,10 @@ function DoctorProfile() {
 
     // Profili i ri prej backend-it
     setDoctor(data.doctor);
+
+    setProfileImagePosition(
+      data.doctor.profileImagePosition ?? 50
+    );
 
     // Fotoja tash është ruajtur
     setProfileImage(null);
@@ -538,6 +581,10 @@ function DoctorProfile() {
 
       const hasChanges =
       profileImage !== null ||
+      profileImagePosition !==
+      (doctor.profileImagePosition ?? 50) ||
+
+
       JSON.stringify(formData.specialties) !==
         JSON.stringify(doctorSpecialties) ||
       String(formData.experience) !==
@@ -591,8 +638,12 @@ function DoctorProfile() {
             <div className="doctor-profile-avatar">
               {imagePreview ? (
                 <img
-                  src={imagePreview}
-                  alt={`${doctorName} profile`}
+                    src={imagePreview}
+                    alt={`${doctorName} profile`}
+                    style={{
+                      objectPosition:
+                        `center ${profileImagePosition}%`,
+                    }}
                 />
               ) : (
                 doctorName
@@ -676,6 +727,10 @@ function DoctorProfile() {
                   <img
                     src={temporaryPreview}
                     alt="Profile preview"
+                    style={{
+                      objectPosition:
+                        `center ${temporaryImagePosition}%`,
+                    }}
                   />
                 ) : (
                   <span>
@@ -685,6 +740,37 @@ function DoctorProfile() {
                   </span>
                 )}
               </div>
+              {temporaryPreview && (
+              <div className="doctor-photo-position-control">
+                <div className="doctor-photo-position-header">
+                  <strong>
+                    Adjust photo position
+                  </strong>
+
+                  <span>
+                    {temporaryImagePosition}%
+                  </span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={temporaryImagePosition}
+                  onChange={(event) =>
+                    setTemporaryImagePosition(
+                      Number(event.target.value)
+                    )
+                  }
+                />
+
+                <div className="doctor-photo-position-labels">
+                  <span>Higher</span>
+                  <span>Lower</span>
+                </div>
+              </div>
+            )}
 
               <label
                 htmlFor="doctor-photo-upload"
@@ -722,7 +808,7 @@ function DoctorProfile() {
                   type="button"
                   className="doctor-photo-save-btn"
                   onClick={confirmPhoto}
-                  disabled={!temporaryImage}
+                  disabled={!temporaryPreview}
                 >
                   Save photo
                 </button>
@@ -1010,5 +1096,6 @@ function DoctorProfile() {
     </main>
   );
 }
+
 
 export default DoctorProfile;

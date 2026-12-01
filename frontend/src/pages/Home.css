@@ -963,3 +963,13 @@ body {
   .service-card-action {
   color: #08766d;
 }
+.doctor-profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.doctor-image {
+  overflow: hidden;
+}

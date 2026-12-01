@@ -124,6 +124,26 @@ function PublicDoctorProfile() {
     );
   };
 
+  const availabilityDays = [
+  ["monday", "Monday"],
+  ["tuesday", "Tuesday"],
+  ["wednesday", "Wednesday"],
+  ["thursday", "Thursday"],
+  ["friday", "Friday"],
+  ["saturday", "Saturday"],
+  ["sunday", "Sunday"],
+];
+
+const availableDays = availabilityDays.filter(
+  ([day]) =>
+    doctor?.availability?.[day]?.enabled &&
+    doctor?.availability?.[day]?.periods?.some(
+      (period) =>
+        period.startTime &&
+        period.endTime
+    )
+);
+
   // =========================
   // LOADING
   // =========================
@@ -300,6 +320,60 @@ function PublicDoctorProfile() {
               : "No biography has been provided yet."}
           </p>
         </section>
+
+        {/* AVAILABILITY */}
+
+          <section className="public-profile-section">
+            <div className="public-availability-heading">
+              <div>
+                <h2>Availability</h2>
+
+                <p>
+                  Regular appointment hours for this doctor.
+                </p>
+              </div>
+
+              <div className="public-duration-badge">
+                ⏱ {doctor.appointmentDuration || 30} min appointments
+              </div>
+            </div>
+
+            {availableDays.length === 0 ? (
+              <div className="public-no-availability">
+                No availability has been provided yet.
+              </div>
+            ) : (
+              <div className="public-availability-list">
+                {availableDays.map(([day, label]) => (
+                  <div
+                    className="public-availability-row"
+                    key={day}
+                  >
+                    <strong>{label}</strong>
+
+                    <div className="public-availability-periods">
+                      {doctor.availability[
+                        day
+                      ].periods
+                        .filter(
+                          (period) =>
+                            period.startTime &&
+                            period.endTime
+                        )
+                        .map((period, index) => (
+                          <span
+                            key={`${day}-${index}`}
+                          >
+                            {period.startTime} -{" "}
+                            {period.endTime}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
         {/* REVIEWS */}
 

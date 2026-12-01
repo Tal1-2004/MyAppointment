@@ -14,6 +14,7 @@ const Review = require("../models/Review");
         experience,
         location,
         bio,
+        profileImagePosition,
       } = req.body;
 
       // Kontrollo dokumentet
@@ -419,6 +420,30 @@ const Review = require("../models/Review");
         } else if (specialty !== undefined) {
           doctor.specialty = specialty;
           doctor.specialties = [specialty];
+        }
+
+        // =========================
+        // PROFILE IMAGE POSITION
+        // =========================
+
+        if (profileImagePosition !== undefined) {
+          const position = Number(
+            profileImagePosition
+          );
+
+          if (
+            Number.isNaN(position) ||
+            position < 0 ||
+            position > 100
+          ) {
+            return res.status(400).json({
+              message:
+                "Profile image position must be between 0 and 100.",
+            });
+          }
+
+          doctor.profileImagePosition =
+            position;
         }
 
         // =========================
