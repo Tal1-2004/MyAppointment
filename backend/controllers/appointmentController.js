@@ -2,6 +2,7 @@ const Appointment = require("../models/Appointment");
 const User = require("../models/User");
 const Doctor = require("../models/Doctor");
 const Notification = require("../models/Notification");
+const crypto = require("node:crypto");
 
 const {
   sendAppointmentConfirmation,
@@ -330,7 +331,22 @@ const updateAppointmentStatus = async (
     }
 
     // Ndrysho statusin
+    // Ndrysho statusin
     appointment.status = status;
+
+    // Gjenero review token kur appointment përfundon
+    if (
+      status === "completed" &&
+      previousStatus !== "completed"
+    ) {
+      appointment.reviewToken =
+        crypto.randomBytes(32).toString("hex");
+
+      appointment.reviewTokenExpires =
+        new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+      appointment.reviewSubmitted = false;
+    }
 
     await appointment.save();
 
@@ -406,17 +422,15 @@ const updateAppointmentStatus = async (
             );
           } else {
             await sendAppointmentCompletedEmail({
-              email: patient.email,
-              patientName: patient.name,
-              doctorName:
-                appointment.doctorName,
-              specialty:
-                appointment.specialty,
-              date: appointment.date,
-              time: appointment.time,
-              appointmentId:
-                appointment._id,
-            });
+            email: patient.email,
+            patientName: patient.name,
+            doctorName: appointment.doctorName,
+            specialty: appointment.specialty,
+            date: appointment.date,
+            time: appointment.time,
+            appointmentId: appointment._id,
+            reviewToken: appointment.reviewToken,
+          });
           }
         } catch (emailError) {
           console.error(

@@ -181,15 +181,16 @@ MyAppointment
 // APPOINTMENT COMPLETED EMAIL
 // ==============================
 
-const sendAppointmentCompletedEmail = async ({
-  email,
-  patientName,
-  doctorName,
-  specialty,
-  date,
-  time,
-  appointmentId,
-}) => {
+  const sendAppointmentCompletedEmail = async ({
+    email,
+    patientName,
+    doctorName,
+    specialty,
+    date,
+    time,
+    appointmentId,
+    reviewToken,
+  }) => {
   const formattedDate =
     new Date(date).toLocaleDateString(
       "en-GB",
@@ -201,7 +202,7 @@ const sendAppointmentCompletedEmail = async ({
     );
 
   const reviewUrl =
-    `http://localhost:5173/appointments/${appointmentId}/review`;
+    `http://localhost:5173/appointments/${appointmentId}/review?token=${reviewToken}`;
 
   await transporter.sendMail({
     from:
@@ -424,5 +425,5 @@ MyAppointment
 
 module.exports = {
   sendAppointmentConfirmation,
-   sendAppointmentCompletedEmail,
+  sendAppointmentCompletedEmail,
 };

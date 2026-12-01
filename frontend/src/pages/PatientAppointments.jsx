@@ -410,7 +410,6 @@ function PatientAppointments() {
             )}
           </div>
         )}
-
       </div>
     </main>
   );

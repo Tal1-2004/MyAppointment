@@ -29,6 +29,15 @@ function DoctorDashboard() {
   const [message, setMessage] =
     useState("");
 
+    const [doctorId, setDoctorId] =
+  useState(null);
+
+  const [reviews, setReviews] =
+    useState([]);
+
+  const [reviewsLoading, setReviewsLoading] =
+    useState(true);
+
   const [notifications, setNotifications] =
     useState([]);
 
@@ -113,15 +122,19 @@ function DoctorDashboard() {
           );
 
           setVerificationStatus(
-            data.doctor
-              ?.verificationStatus ||
+            data.doctor?.verificationStatus ||
               "pending"
+          );
+
+          setDoctorId(
+            data.doctor?.id || null
           );
         } catch (error) {
           console.error(
             "Load doctor appointments error:",
             error
           );
+          
 
           setMessage(
             "Cannot load appointments from the server."
@@ -133,6 +146,54 @@ function DoctorDashboard() {
 
     fetchDoctorAppointments();
   }, [user?.id]);
+
+  // =========================
+// LOAD DOCTOR REVIEWS
+// =========================
+
+  useEffect(() => {
+    const fetchDoctorReviews = async () => {
+      if (!doctorId) {
+        setReviewsLoading(false);
+        return;
+      }
+
+      try {
+        setReviewsLoading(true);
+
+        const response = await fetch(
+          `http://localhost:5000/api/reviews/doctor/${doctorId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error(
+            "Load doctor reviews error:",
+            data.message
+          );
+
+          setReviews([]);
+          return;
+        }
+
+        setReviews(
+          Array.isArray(data) ? data : []
+        );
+      } catch (error) {
+        console.error(
+          "Load doctor reviews error:",
+          error
+        );
+
+        setReviews([]);
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
+
+    fetchDoctorReviews();
+  }, [doctorId]);
 
   // =========================
   // LOAD NOTIFICATIONS
@@ -249,11 +310,29 @@ function DoctorDashboard() {
       .filter(Boolean)
   );
 
-  const totalPatients =
+    const totalPatients =
     uniquePatientIds.size;
+
+  // =========================
+  // REVIEW STATISTICS
+  // =========================
+
+  const totalReviews = reviews.length;
+
+  const averageRating =
+    totalReviews > 0
+      ? (
+          reviews.reduce(
+            (total, review) =>
+              total + Number(review.rating),
+            0
+          ) / totalReviews
+        ).toFixed(1)
+      : "0.0";
 
   const dashboardAppointments =
     upcomingAppointments.slice(0, 3);
+
 
   // =========================
   // FORMAT DATES
@@ -828,15 +907,12 @@ function DoctorDashboard() {
             <span>📅</span>
 
             <div>
-              <p>
-                Today's Appointments
-              </p>
+              <p>Today's Appointments</p>
 
               <h2>
                 {loading
                   ? "..."
-                  : todayAppointments
-                      .length}
+                  : todayAppointments.length}
               </h2>
             </div>
           </div>
@@ -850,8 +926,7 @@ function DoctorDashboard() {
               <h2>
                 {loading
                   ? "..."
-                  : upcomingAppointments
-                      .length}
+                  : upcomingAppointments.length}
               </h2>
             </div>
           </div>
@@ -867,6 +942,28 @@ function DoctorDashboard() {
                   ? "..."
                   : totalPatients}
               </h2>
+            </div>
+          </div>
+
+          <div className="doctor-stat-card">
+            <span>⭐</span>
+
+            <div>
+              <p>Average Rating</p>
+
+              <h2>
+                {reviewsLoading
+                  ? "..."
+                  : averageRating}
+              </h2>
+
+              <small>
+                {reviewsLoading
+                  ? "Loading reviews..."
+                  : totalReviews === 1
+                  ? "1 review"
+                  : `${totalReviews} reviews`}
+              </small>
             </div>
           </div>
         </section>

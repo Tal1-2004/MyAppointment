@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const Doctor = require("../models/Doctor");
 const bcrypt = require("bcryptjs");
+const Review = require("../models/Review");
 
   const registerDoctor = async (req, res) => {
     try {
@@ -148,25 +149,85 @@ const bcrypt = require("bcryptjs");
     }
   };
   const getApprovedDoctors = async (req, res) => {
-    try {
-      const doctors = await Doctor.find({
-        verificationStatus: "approved",
-      })
-        .populate("user", "name email")
-        .sort({ createdAt: -1 });
+  try {
+    const doctors = await Doctor.find({
+      verificationStatus: "approved",
+    })
+      .populate("user", "name email")
+      .sort({ createdAt: -1 })
+      .lean();
 
-      return res.status(200).json({
-        doctors,
-      });
-    } catch (error) {
-      console.error("Get doctors error:", error);
+    const doctorIds = doctors.map(
+      (doctor) => doctor._id
+    );
 
-      return res.status(500).json({
-        message: "Server error",
-        error: error.message,
+    const reviewStatistics =
+      await Review.aggregate([
+        {
+          $match: {
+            doctor: {
+              $in: doctorIds,
+            },
+          },
+        },
+        {
+          $group: {
+            _id: "$doctor",
+            averageRating: {
+              $avg: "$rating",
+            },
+            reviewCount: {
+              $sum: 1,
+            },
+          },
+        },
+      ]);
+
+    const statisticsMap = new Map(
+      reviewStatistics.map((item) => [
+        item._id.toString(),
+        {
+          averageRating: Number(
+            item.averageRating.toFixed(1)
+          ),
+          reviewCount: item.reviewCount,
+        },
+      ])
+    );
+
+    const doctorsWithRatings =
+      doctors.map((doctor) => {
+        const statistics =
+          statisticsMap.get(
+            doctor._id.toString()
+          );
+
+        return {
+          ...doctor,
+
+          averageRating:
+            statistics?.averageRating || 0,
+
+          reviewCount:
+            statistics?.reviewCount || 0,
+        };
       });
-    }
-  };
+
+    return res.status(200).json({
+      doctors: doctorsWithRatings,
+    });
+  } catch (error) {
+    console.error(
+      "Get doctors error:",
+      error
+    );
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
 
     const updateDoctorAvailability = async (req, res) => {
     try {
@@ -218,29 +279,63 @@ const bcrypt = require("bcryptjs");
   };
 
     const getDoctorProfile = async (req, res) => {
-    try {
-      const doctor = await Doctor.findOne({
-        user: req.params.userId,
-      }).populate("user", "name email");
+      try {
+        const doctor = await Doctor.findOne({
+          user: req.params.userId,
+        })
+          .populate("user", "name email")
+          .lean();
 
-      if (!doctor) {
-        return res.status(404).json({
-          message: "Doctor profile not found",
+        if (!doctor) {
+          return res.status(404).json({
+            message: "Doctor profile not found",
+          });
+        }
+
+        const reviews = await Review.find({
+          doctor: doctor._id,
+        })
+          .populate("patient", "name")
+          .sort({ createdAt: -1 })
+          .lean();
+
+        const reviewCount = reviews.length;
+
+        const averageRating =
+          reviewCount > 0
+            ? Number(
+                (
+                  reviews.reduce(
+                    (total, review) =>
+                      total +
+                      Number(review.rating),
+                    0
+                  ) / reviewCount
+                ).toFixed(1)
+              )
+            : 0;
+
+        return res.status(200).json({
+          doctor: {
+            ...doctor,
+            averageRating,
+            reviewCount,
+          },
+
+          reviews,
+        });
+      } catch (error) {
+        console.error(
+          "Get doctor profile error:",
+          error
+        );
+
+        return res.status(500).json({
+          message: "Server error",
+          error: error.message,
         });
       }
-
-      return res.status(200).json({
-        doctor,
-      });
-    } catch (error) {
-      console.error("Get doctor profile error:", error);
-
-      return res.status(500).json({
-        message: "Server error",
-        error: error.message,
-      });
-    }
-  };
+    };
 
     const updateDoctorProfile = async (req, res) => {
       try {

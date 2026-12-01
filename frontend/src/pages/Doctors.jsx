@@ -385,10 +385,10 @@ function Doctors() {
       return [...filtered].sort(
         (first, second) => {
           const firstRating =
-            Number(first.rating) || 0;
+          Number(first.averageRating) || 0;
 
           const secondRating =
-            Number(second.rating) || 0;
+          Number(second.averageRating) || 0;
 
           if (
             secondRating !==
@@ -401,10 +401,10 @@ function Doctors() {
           }
 
           const firstReviews =
-            Number(first.reviews) || 0;
+          Number(first.reviewCount) || 0;
 
           const secondReviews =
-            Number(second.reviews) || 0;
+          Number(second.reviewCount) || 0;
 
           if (
             secondReviews !==
@@ -885,20 +885,22 @@ function Doctors() {
                           {/* RATING */}
 
                           <div className="doctor-rating">
-                            <span>
-                              ★
-                            </span>
+                            <span>★</span>
 
                             <strong>
-                              {doctor.rating ||
-                                0}
+                              {Number(
+                                doctor.averageRating || 0
+                              ).toFixed(1)}
                             </strong>
 
                             <small>
                               (
-                              {doctor.reviews ||
-                                0}{" "}
-                              reviews)
+                              {doctor.reviewCount || 0}
+                              {" "}
+                              {doctor.reviewCount === 1
+                                ? "review"
+                                : "reviews"}
+                              )
                             </small>
                           </div>
 
@@ -914,6 +916,10 @@ function Doctors() {
                             <button
                               type="button"
                               className="profile-btn"
+                              onClick={() => {
+                                window.location.href =
+                                  `/doctor/${doctor.user?._id}`;
+                              }}
                             >
                               View Profile
                             </button>

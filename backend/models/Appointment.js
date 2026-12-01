@@ -48,6 +48,22 @@ const appointmentSchema = new mongoose.Schema(
       ref: "Doctor",
       required: true,
     },
+    reviewToken: {
+    type: String,
+    default: null,
+    unique: true,
+    sparse: true,
+    },
+
+    reviewTokenExpires: {
+      type: Date,
+      default: null,
+    },
+
+    reviewSubmitted: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
