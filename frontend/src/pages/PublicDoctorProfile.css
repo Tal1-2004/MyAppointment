@@ -1,0 +1,530 @@
+/* =========================
+   PAGE
+========================= */
+
+.public-doctor-profile-page {
+  min-height: 100vh;
+  background: #f4fbf8;
+  padding: 45px 24px 70px;
+  color: #183a31;
+}
+
+.public-doctor-profile-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.public-profile-back {
+  border: none;
+  background: transparent;
+  color: #168b64;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-bottom: 22px;
+  transition: 0.2s ease;
+}
+
+.public-profile-back:hover {
+  color: #0f6e4e;
+  transform: translateX(-3px);
+}
+
+/* =========================
+   PROFILE CARD
+========================= */
+
+.public-doctor-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+
+  background: #ffffff;
+  border: 1px solid #deeee7;
+  border-radius: 22px;
+  padding: 34px;
+
+  box-shadow:
+    0 12px 35px rgba(24, 58, 49, 0.07);
+
+  margin-bottom: 24px;
+}
+
+/* =========================
+   AVATAR / IMAGE
+========================= */
+
+.public-profile-avatar {
+  width: 175px;
+  height: 175px;
+  min-width: 175px;
+
+  border-radius: 20px;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #dff8ed,
+      #bcebd7
+    );
+
+  color: #168b64;
+  font-size: 58px;
+  font-weight: 800;
+
+  border: 1px solid #d2ebe0;
+}
+
+.public-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================
+   MAIN PROFILE INFO
+========================= */
+
+.public-profile-main {
+  flex: 1;
+}
+
+.public-profile-specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.public-profile-specialties span {
+  display: inline-flex;
+  align-items: center;
+
+  background: #eafaf3;
+  color: #14855f;
+
+  border: 1px solid #cfede0;
+  border-radius: 999px;
+
+  padding: 6px 11px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.public-profile-main h1 {
+  margin: 0 0 10px;
+  color: #16382f;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.public-profile-location,
+.public-profile-experience {
+  margin: 6px 0;
+  color: #60756e;
+  font-size: 15px;
+}
+
+/* =========================
+   RATING
+========================= */
+
+.public-profile-rating {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.public-profile-rating > span {
+  color: #f5b301;
+  font-size: 22px;
+}
+
+.public-profile-rating strong {
+  font-size: 19px;
+  color: #243e37;
+}
+
+.public-profile-rating small {
+  color: #71817c;
+  font-size: 13px;
+}
+
+.public-profile-verified {
+  margin: 13px 0 18px;
+  color: #15946a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================
+   BOOK BUTTON
+========================= */
+
+.public-profile-book {
+  border: none;
+  border-radius: 10px;
+
+  padding: 12px 21px;
+
+  background: #18a875;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 7px 18px rgba(24, 168, 117, 0.18);
+
+  transition: 0.2s ease;
+}
+
+.public-profile-book:hover {
+  background: #148e64;
+  transform: translateY(-1px);
+}
+
+/* =========================
+   GENERAL SECTIONS
+========================= */
+
+.public-profile-section {
+  background: #ffffff;
+
+  border: 1px solid #deeee7;
+  border-radius: 18px;
+
+  padding: 27px 30px;
+
+  margin-top: 20px;
+
+  box-shadow:
+    0 8px 25px rgba(24, 58, 49, 0.05);
+}
+
+.public-profile-section h2 {
+  margin: 0 0 12px;
+  color: #183a31;
+  font-size: 21px;
+}
+
+.public-profile-section > p {
+  margin: 0;
+
+  color: #60756e;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* =========================
+   REVIEWS HEADER
+========================= */
+
+.public-reviews-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+
+  border-bottom: 1px solid #e8f0ed;
+}
+
+.public-reviews-heading h2 {
+  margin-bottom: 5px;
+}
+
+.public-reviews-heading p {
+  margin: 0;
+  color: #71817c;
+  font-size: 13px;
+}
+
+.public-reviews-summary {
+  min-width: 125px;
+
+  background: #f8fbfa;
+  border: 1px solid #e1ece8;
+
+  border-radius: 13px;
+  padding: 12px 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.public-reviews-summary > span {
+  color: #f5b301;
+  font-size: 20px;
+}
+
+.public-reviews-summary strong {
+  font-size: 18px;
+  color: #253f38;
+}
+
+.public-reviews-summary small {
+  color: #7a8984;
+  font-size: 11px;
+}
+
+/* =========================
+   REVIEWS LIST
+========================= */
+
+.public-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.public-review-card {
+  border: 1px solid #e1ece8;
+  border-radius: 14px;
+
+  padding: 20px;
+
+  background: #fbfdfc;
+
+  transition: 0.2s ease;
+}
+
+.public-review-card:hover {
+  border-color: #c7e4d8;
+  box-shadow:
+    0 5px 16px rgba(24, 58, 49, 0.05);
+}
+
+.public-review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-bottom: 15px;
+}
+
+/* =========================
+   REVIEW PATIENT
+========================= */
+
+.public-review-patient {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.public-review-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ddf5ea;
+  color: #168b64;
+
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.public-review-patient > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.public-review-patient strong {
+  color: #263f38;
+  font-size: 14px;
+}
+
+.public-review-patient span {
+  color: #87938f;
+  font-size: 11px;
+}
+
+/* =========================
+   REVIEW STARS
+========================= */
+
+.public-review-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.public-review-stars span {
+  color: #d8dddb;
+  font-size: 18px;
+}
+
+.public-review-stars span.active {
+  color: #f5b301;
+}
+
+/* =========================
+   COMMENT
+========================= */
+
+.public-review-comment {
+  margin: 0;
+
+  color: #526a63;
+
+  font-size: 14px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   NO REVIEWS
+========================= */
+
+.public-no-reviews {
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.public-no-reviews > span {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #f5b301;
+  font-size: 40px;
+}
+
+.public-no-reviews h3 {
+  margin: 0 0 7px;
+  color: #29453d;
+  font-size: 17px;
+}
+
+.public-no-reviews p {
+  margin: 0;
+  color: #81908b;
+  font-size: 13px;
+}
+
+/* =========================
+   LOADING / ERROR
+========================= */
+
+.public-profile-state {
+  max-width: 600px;
+  margin: 100px auto;
+
+  padding: 40px;
+
+  background: white;
+
+  border: 1px solid #deeee7;
+  border-radius: 18px;
+
+  text-align: center;
+
+  box-shadow:
+    0 10px 30px rgba(24, 58, 49, 0.06);
+}
+
+.public-profile-state h2 {
+  margin-top: 0;
+  color: #183a31;
+}
+
+.public-profile-state p {
+  color: #6b7d77;
+  margin-bottom: 20px;
+}
+
+.public-profile-state button {
+  border: none;
+  border-radius: 9px;
+
+  padding: 11px 18px;
+
+  background: #18a875;
+  color: white;
+
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 760px) {
+  .public-doctor-profile-page {
+    padding: 25px 15px 50px;
+  }
+
+  .public-doctor-profile-card {
+    flex-direction: column;
+    align-items: flex-start;
+
+    padding: 24px;
+  }
+
+  .public-profile-avatar {
+    width: 125px;
+    height: 125px;
+    min-width: 125px;
+
+    font-size: 45px;
+  }
+
+  .public-profile-main {
+    width: 100%;
+  }
+
+  .public-profile-main h1 {
+    font-size: 26px;
+  }
+
+  .public-profile-book {
+    width: 100%;
+  }
+
+  .public-profile-section {
+    padding: 22px 18px;
+  }
+
+  .public-reviews-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .public-reviews-summary {
+    min-width: 0;
+  }
+
+  .public-review-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

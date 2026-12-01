@@ -20,6 +20,7 @@ import PatientAppointments from "./pages/PatientAppointments";
 import PatientDashboard from "./pages/PatientDashboard";
 import PatientSettings from "./pages/PatientSettings";
 import Reviews from "./pages/Reviews";
+import PublicDoctorProfile from "./pages/PublicDoctorProfile";
 
 function App() {
   return (
@@ -101,6 +102,10 @@ function App() {
           <Route
             path="/appointments/:appointmentId/review"
             element={<Reviews />}
+          />
+          <Route
+            path="/doctor/:userId"
+            element={<PublicDoctorProfile />}
           />
 
     </Routes>

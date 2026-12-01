@@ -49,8 +49,50 @@ function BookAppointment() {
           return;
         }
 
-        setAvailableDoctors(data.doctors || []);
-      } catch (error) {
+        const loadedDoctors = data.doctors || [];
+
+          setAvailableDoctors(loadedDoctors);
+
+          const storedDoctor = JSON.parse(
+            sessionStorage.getItem("selectedDoctor") ||
+              "null"
+          );
+
+          if (storedDoctor?.id) {
+            const matchedDoctor = loadedDoctors.find(
+              (doctor) =>
+                doctor._id === storedDoctor.id
+            );
+
+            if (matchedDoctor) {
+              const doctorSpecialties =
+                matchedDoctor.specialties?.length
+                  ? matchedDoctor.specialties
+                  : matchedDoctor.specialty
+                  ? [matchedDoctor.specialty]
+                  : [];
+
+              setFormData((current) => ({
+                ...current,
+                specialty:
+                  doctorSpecialties[0] || "",
+                location:
+                  matchedDoctor.location || "",
+                doctor: matchedDoctor._id,
+                doctorName:
+                  matchedDoctor.user?.name ||
+                  storedDoctor.name ||
+                  "Doctor",
+                date: "",
+                time: "",
+              }));
+
+              sessionStorage.removeItem(
+                "selectedDoctor"
+              );
+            }
+          }
+                } catch (error) {
         console.error("Load doctors error:", error);
 
         setMessage(
@@ -512,7 +554,7 @@ function BookAppointment() {
           period.startTime && period.endTime
       )
     ) {
-      ge(
+      setMessage(
         "This doctor is not available on the selected day."
       );
       return;
