@@ -11,6 +11,13 @@ const {
 } = require("../controllers/adminController");
 
 const {
+  getAllServices,
+  createService,
+  updateService,
+  updateServiceStatus,
+} = require("../controllers/serviceController");
+
+const {
   protect,
   adminOnly,
 } = require("../middleware/authMiddleware");
@@ -44,6 +51,34 @@ router.patch(
   "/appointments/:id/cancel",
   cancelAppointment
 );
+// =========================
+// SERVICES
+// =========================
+
+// Merr krejt services, active + inactive
+router.get(
+  "/services",
+  getAllServices
+);
+
+// Shto service të ri
+router.post(
+  "/services",
+  createService
+);
+
+// Ndrysho service
+router.put(
+  "/services/:id",
+  updateService
+);
+
+// Activate / Deactivate
+router.patch(
+  "/services/:id/status",
+  updateServiceStatus
+);
+
 
 
 module.exports = router;

@@ -15,6 +15,7 @@ const doctorRoutes = require("./routes/doctorRoutes");
 const notificationRoutes =
   require("./routes/notificationRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");  
+const serviceRoutes = require("./routes/serviceRoutes");
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use(
   "/api/notifications",
   notificationRoutes
 );
+app.use("/api/services", serviceRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Working");

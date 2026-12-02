@@ -17,6 +17,8 @@ function Doctors() {
   const [message, setMessage] =
     useState("");
 
+  const [services, setServices] = useState([]);
+
   const [
       selectedSpecialty,
       setSelectedSpecialty,
@@ -44,34 +46,63 @@ function Doctors() {
   const specialtiesSliderRef =
     useRef(null);
 
-  // =========================
-  // LOAD REAL DOCTORS
+    // =========================
+  // LOAD DOCTORS AND SERVICES
   // =========================
 
   useEffect(() => {
-    const fetchDoctors = async () => {
+    const fetchPageData = async () => {
       try {
         setLoading(true);
+        setMessage("");
 
-        const response = await fetch(
-          "http://localhost:5000/api/doctors"
-        );
+        const [
+          doctorsResponse,
+          servicesResponse,
+        ] = await Promise.all([
+          fetch(
+            "http://localhost:5000/api/doctors"
+          ),
 
-        const data = await response.json();
+          fetch(
+            "http://localhost:5000/api/services"
+          ),
+        ]);
 
-        if (!response.ok) {
+        const doctorsData =
+          await doctorsResponse.json();
+
+        const servicesData =
+          await servicesResponse.json();
+
+        if (!doctorsResponse.ok) {
           setMessage(
-            data.message ||
+            doctorsData.message ||
               "Could not load doctors."
           );
 
           return;
         }
 
-        setDoctors(data.doctors || []);
+        if (!servicesResponse.ok) {
+          setMessage(
+            servicesData.message ||
+              "Could not load medical services."
+          );
+
+          return;
+        }
+
+        setDoctors(
+          doctorsData.doctors || []
+        );
+
+        setServices(
+          servicesData.services || []
+        );
       } catch (error) {
         console.error(
-          "Load doctors error:",
+          "Load doctors page error:",
           error
         );
 
@@ -83,7 +114,7 @@ function Doctors() {
       }
     };
 
-    fetchDoctors();
+    fetchPageData();
   }, []);
 
   // =========================
@@ -107,202 +138,55 @@ function Doctors() {
     return [];
   };
 
+  
   // =========================
-  // ALL MEDICAL SPECIALTIES
-  // =========================
+// ACTIVE MEDICAL SPECIALTIES
+// =========================
 
-  const allSpecialties = [
-  {
-    value: "All",
-    label: "All",
-  },
-  {
-    value: "General Practitioner",
-    label: "General Medicine",
-  },
-  {
-    value: "Family Physician",
-    label: "Family Medicine",
-  },
-  {
-    value: "Cardiologist",
-    label: "Cardiology",
-  },
-  {
-    value: "Dermatologist",
-    label: "Dermatology",
-  },
-  {
-    value: "Dentist",
-    label: "Dentistry",
-  },
-  {
-    value: "Neurologist",
-    label: "Neurology",
-  },
-  {
-    value: "Paediatrician",
-    label: "Paediatrics",
-  },
-  {
-    value: "Ophthalmologist",
-    label: "Ophthalmology",
-  },
-  {
-    value: "Orthopaedist",
-    label: "Orthopaedics",
-  },
-  {
-    value: "Gynaecologist",
-    label: "Gynaecology",
-  },
-  {
-    value: "Psychiatrist",
-    label: "Psychiatry",
-  },
-  {
-    value: "Urologist",
-    label: "Urology",
-  },
-  {
-    value: "Oncologist",
-    label: "Oncology",
-  },
-  {
-    value: "Radiologist",
-    label: "Radiology",
-  },
-  {
-    value: "Surgeon",
-    label: "Surgery",
-  },
-  {
-    value: "Endocrinologist",
-    label: "Endocrinology",
-  },
-  {
-    value: "Gastroenterologist",
-    label: "Gastroenterology",
-  },
-  {
-    value: "Pulmonologist",
-    label: "Pulmonology",
-  },
-  {
-    value: "Nephrologist",
-    label: "Nephrology",
-  },
-  {
-    value: "Rheumatologist",
-    label: "Rheumatology",
-  },
-  {
-    value: "Haematologist",
-    label: "Haematology",
-  },
-  {
-    value: "Allergist",
-    label: "Allergology",
-  },
-  {
-    value: "Immunologist",
-    label: "Immunology",
-  },
-  {
-    value: "Infectious Disease Specialist",
-    label: "Infectious Diseases",
-  },
-  {
-    value: "Otolaryngologist",
-    label: "ENT",
-  },
-  {
-    value: "Plastic Surgeon",
-    label: "Plastic Surgery",
-  },
-  {
-    value: "Vascular Surgeon",
-    label: "Vascular Surgery",
-  },
-  {
-    value: "Neurosurgeon",
-    label: "Neurosurgery",
-  },
-  {
-    value: "Anaesthesiologist",
-    label: "Anaesthesiology",
-  },
-  {
-    value: "Emergency Medicine Physician",
-    label: "Emergency Medicine",
-  },
-  {
-    value: "Sports Medicine Physician",
-    label: "Sports Medicine",
-  },
-  {
-    value: "Physiatrist",
-    label: "Physical Medicine & Rehabilitation",
-  },
-];
+  const allSpecialties = useMemo(
+    () => [
+      {
+        value: "All",
+        label: "All",
+        icon: "✦",
+      },
 
-  // =========================
-  // SPECIALTY ICON
-  // =========================
+      ...services.map((service) => ({
+        value: service.doctorSpecialty,
+        label: service.name,
+        icon: service.icon || "⚕️",
+      })),
+    ],
+    [services]
+  );
 
-  const getSpecialtyIcon = (
-    specialty
-  ) => {
-    const icons = {
-      All: "✦",
+  // Nëse specialty e zgjedhur është çaktivizuar
+  // nga admini, ktheje filtrin te All.
+  useEffect(() => {
+    if (
+      loading ||
+      selectedSpecialty === "All"
+    ) {
+      return;
+    }
 
-      "General Medicine": "🩺",
-      "Family Medicine": "🏥",
+    const specialtyExists =
+      allSpecialties.some(
+        (specialty) =>
+          specialty.value ===
+          selectedSpecialty
+      );
 
-      Cardiology: "❤️",
-      Dermatology: "✨",
-      Dentistry: "🦷",
-      Neurology: "🧠",
-      Pediatrics: "🧸",
-      Ophthalmology: "👁️",
-      Orthopedics: "🦴",
-      Gynecology: "🌸",
-      Psychiatry: "💬",
-      Urology: "🩺",
-      Oncology: "🎗️",
-      Radiology: "🔬",
-      Surgery: "🏥",
-
-      Endocrinology: "🧬",
-      Gastroenterology: "🩺",
-      Pulmonology: "🫁",
-      Nephrology: "🩺",
-      Rheumatology: "🦴",
-      Hematology: "🩸",
-      Allergology: "🌿",
-      Immunology: "🛡️",
-
-      "Infectious Diseases": "🦠",
-
-      "Otolaryngology (ENT)": "👂",
-
-      "Plastic Surgery": "🏥",
-      "Vascular Surgery": "🩸",
-
-      Neurosurgery: "🧠",
-      Anesthesiology: "💉",
-
-      "Emergency Medicine": "🚑",
-
-      "Sports Medicine": "🏃",
-
-      "Physical Medicine & Rehabilitation":
-        "♿",
-    };
-
-    return icons[specialty] || "⚕️";
-  };
-
+    if (!specialtyExists) {
+      setSelectedSpecialty("All");
+    }
+  }, [
+    allSpecialties,
+    loading,
+    selectedSpecialty,
+  ]);
+    
+  
   // =========================
   // COUNT DOCTORS BY SPECIALTY
   // =========================
@@ -354,10 +238,19 @@ function Doctors() {
             );
 
           const matchesSearch =
-          !normalisedSearch ||
-          doctorName
-            .toLowerCase()
-            .includes(normalisedSearch);
+            !normalisedSearch ||
+            doctorName
+              .toLowerCase()
+              .includes(normalisedSearch) ||
+            specialties.some((specialty) =>
+              specialty
+                .toLowerCase()
+                .includes(normalisedSearch)
+            ) ||
+            (doctor.location || "")
+              .toLowerCase()
+              .includes(normalisedSearch);
+
 
           return (
             matchesSpecialty &&
@@ -644,9 +537,7 @@ function Doctors() {
                       }
                     >
                       <span className="specialty-slide-icon">
-                        {getSpecialtyIcon(
-                          specialty.label
-                        )}
+                        {specialty.icon}
                       </span>
 
                       <strong>

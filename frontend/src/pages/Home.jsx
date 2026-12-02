@@ -25,6 +25,63 @@ function Home() {
 
   const [doctorsLoading, setDoctorsLoading] =
   useState(true);
+  
+  const [medicalServices, setMedicalServices] =
+  useState([]);
+
+    const [servicesLoading, setServicesLoading] =
+      useState(true);
+
+      // =========================
+  // LOAD ACTIVE SERVICES
+  // =========================
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setServicesLoading(true);
+
+        const response = await fetch(
+          "http://localhost:5000/api/services"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error(
+            "Could not load services:",
+            data.message
+          );
+
+          setMedicalServices([]);
+          return;
+        }
+
+        setMedicalServices(
+          (data.services || []).map((service) => ({
+            id: service._id,
+            label: service.name,
+            value: service.doctorSpecialty,
+            icon: service.icon || "⚕️",
+            description:
+              service.description ||
+              "Find qualified doctors for this medical service.",
+          }))
+        );
+      } catch (error) {
+        console.error(
+          "Load services error:",
+          error
+        );
+
+        setMedicalServices([]);
+      } finally {
+        setServicesLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
 
     // =========================
   // LOAD FEATURED DOCTORS
@@ -124,234 +181,6 @@ function Home() {
       // =========================
   // MEDICAL SERVICES
   // =========================
-
-  const medicalServices = [
-    {
-      label: "General Medicine",
-      value: "General Practitioner",
-      icon: "🩺",
-      description:
-        "General medical consultations and routine health checkups.",
-    },
-    {
-      label: "Family Medicine",
-      value: "Family Physician",
-      icon: "🏥",
-      description:
-        "Ongoing healthcare for individuals and families.",
-    },
-    {
-      label: "Cardiology",
-      value: "Cardiologist",
-      icon: "❤️",
-      description:
-        "Professional consultations and care for your heart health.",
-    },
-    {
-      label: "Dermatology",
-      value: "Dermatologist",
-      icon: "✨",
-      description:
-        "Professional care for your skin, hair, and nails.",
-    },
-    {
-      label: "Dentistry",
-      value: "Dentist",
-      icon: "🦷",
-      description:
-        "Dental examinations, treatments, and oral healthcare.",
-    },
-    {
-      label: "Neurology",
-      value: "Neurologist",
-      icon: "🧠",
-      description:
-        "Specialist consultations for neurological health concerns.",
-    },
-    {
-      label: "Paediatrics",
-      value: "Paediatrician",
-      icon: "🧸",
-      description:
-        "Healthcare services and medical checkups for children.",
-    },
-    {
-      label: "Ophthalmology",
-      value: "Ophthalmologist",
-      icon: "👁️",
-      description:
-        "Eye examinations and specialist care for your vision.",
-    },
-    {
-      label: "Orthopaedics",
-      value: "Orthopaedist",
-      icon: "🦴",
-      description:
-        "Care for bones, joints, muscles, and mobility problems.",
-    },
-    {
-      label: "Gynaecology",
-      value: "Gynaecologist",
-      icon: "🌸",
-      description:
-        "Specialist consultations and reproductive healthcare.",
-    },
-    {
-      label: "Psychiatry",
-      value: "Psychiatrist",
-      icon: "💬",
-      description:
-        "Professional mental health assessment and care.",
-    },
-    {
-      label: "Urology",
-      value: "Urologist",
-      icon: "🩺",
-      description:
-        "Specialist care for urinary and urological conditions.",
-    },
-    {
-      label: "Oncology",
-      value: "Oncologist",
-      icon: "🎗️",
-      description:
-        "Specialist consultations for cancer-related healthcare.",
-    },
-    {
-      label: "Radiology",
-      value: "Radiologist",
-      icon: "🔬",
-      description:
-        "Medical imaging and specialist diagnostic services.",
-    },
-    {
-      label: "Surgery",
-      value: "Surgeon",
-      icon: "🏥",
-      description:
-        "Surgical consultations and specialist care.",
-    },
-    {
-      label: "Endocrinology",
-      value: "Endocrinologist",
-      icon: "🧬",
-      description:
-        "Care for hormonal and metabolic health conditions.",
-    },
-    {
-      label: "Gastroenterology",
-      value: "Gastroenterologist",
-      icon: "🩺",
-      description:
-        "Specialist care for digestive system health.",
-    },
-    {
-      label: "Pulmonology",
-      value: "Pulmonologist",
-      icon: "🫁",
-      description:
-        "Specialist consultations for lung and respiratory health.",
-    },
-    {
-      label: "Nephrology",
-      value: "Nephrologist",
-      icon: "🩺",
-      description:
-        "Specialist care for kidney health and related conditions.",
-    },
-    {
-      label: "Rheumatology",
-      value: "Rheumatologist",
-      icon: "🦴",
-      description:
-        "Care for joints and rheumatic health conditions.",
-    },
-    {
-      label: "Haematology",
-      value: "Haematologist",
-      icon: "🩸",
-      description:
-        "Specialist consultations for blood-related conditions.",
-    },
-    {
-      label: "Allergology",
-      value: "Allergist",
-      icon: "🌿",
-      description:
-        "Diagnosis and specialist care for allergies.",
-    },
-    {
-      label: "Immunology",
-      value: "Immunologist",
-      icon: "🛡️",
-      description:
-        "Specialist care for immune system conditions.",
-    },
-    {
-      label: "Infectious Diseases",
-      value: "Infectious Disease Specialist",
-      icon: "🦠",
-      description:
-        "Specialist consultations for infectious diseases.",
-    },
-    {
-      label: "ENT",
-      value: "Otolaryngologist",
-      icon: "👂",
-      description:
-        "Care for ear, nose, and throat conditions.",
-    },
-    {
-      label: "Plastic Surgery",
-      value: "Plastic Surgeon",
-      icon: "🏥",
-      description:
-        "Plastic and reconstructive surgery consultations.",
-    },
-    {
-      label: "Vascular Surgery",
-      value: "Vascular Surgeon",
-      icon: "🩸",
-      description:
-        "Specialist surgical care for vascular conditions.",
-    },
-    {
-      label: "Neurosurgery",
-      value: "Neurosurgeon",
-      icon: "🧠",
-      description:
-        "Specialist surgical care for neurological conditions.",
-    },
-    {
-      label: "Anaesthesiology",
-      value: "Anaesthesiologist",
-      icon: "💉",
-      description:
-        "Anaesthesia and perioperative medical care.",
-    },
-    {
-      label: "Emergency Medicine",
-      value: "Emergency Medicine Physician",
-      icon: "🚑",
-      description:
-        "Medical care for urgent and emergency health needs.",
-    },
-    {
-      label: "Sports Medicine",
-      value: "Sports Medicine Physician",
-      icon: "🏃",
-      description:
-        "Care for sports injuries, movement, and physical performance.",
-    },
-    {
-      label:
-        "Physical Medicine & Rehabilitation",
-      value: "Physiatrist",
-      icon: "♿",
-      description:
-        "Rehabilitation care focused on mobility and recovery.",
-    },
-  ];
 
       const handleServiceClick = (
       specialty
