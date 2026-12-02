@@ -84,7 +84,7 @@ const createAppointment = async (req, res) => {
         date: appointmentDate,
         time,
         status: {
-          $ne: "cancelled",
+          $in: ["upcoming", "delayed"],
         },
       });
 
@@ -634,14 +634,13 @@ const getBookedSlots = async (req, res) => {
 
     const appointmentDate = new Date(date);
 
-    const appointments =
-      await Appointment.find({
+    const appointments = await Appointment.find({
         doctor,
         date: appointmentDate,
         status: {
-          $ne: "cancelled",
+          $in: ["upcoming", "delayed"],
         },
-      }).select("time");
+      }).select("time")
 
     const bookedTimes =
       appointments.map(

@@ -226,8 +226,15 @@ const availableDays = availabilityDays.filter(
           <div className="public-profile-avatar">
             {doctor.profileImage ? (
               <img
-                src={`http://localhost:5000/${doctor.profileImage}`}
+                src={`http://localhost:5000/${doctor.profileImage
+                  .replaceAll("\\", "/")
+                  .replace(/^\/+/, "")}`}
                 alt={doctorName}
+                style={{
+                  objectPosition: `center ${
+                    doctor.profileImagePosition ?? 50
+                  }%`,
+                }}
               />
             ) : (
               <span>

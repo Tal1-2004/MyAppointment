@@ -283,35 +283,23 @@ function DoctorProfile() {
   };
 
     const confirmPhoto = () => {
-    if (
-      !temporaryImage &&
-      !temporaryPreview
-    ) {
-      setMessage(
-        "Please choose an image first."
+      if (!temporaryImage) {
+        setMessage(
+          "Please choose a new image first."
+        );
+        return;
+      }
+
+      setProfileImage(temporaryImage);
+      setImagePreview(temporaryPreview);
+
+      setProfileImagePosition(
+        temporaryImagePosition
       );
-      return;
-    }
 
-    if (temporaryImage) {
-      setProfileImage(
-        temporaryImage
-      );
-
-      setImagePreview(
-        temporaryPreview
-      );
-    }
-
-    setProfileImagePosition(
-      temporaryImagePosition
-    );
-
-    setTemporaryImage(null);
-    setTemporaryPreview("");
-    setPhotoModalOpen(false);
-    setMessage("");
-  };
+      setPhotoModalOpen(false);
+      setMessage("");
+};
   // =========================
   // CANCEL EDIT
   // =========================
@@ -364,6 +352,8 @@ function DoctorProfile() {
   // =========================
 
   const handleSave = async () => {
+    console.log("PROFILE IMAGE BEFORE SAVE:", profileImage);
+
   if (
     formData.specialties.length === 0 ||
     formData.experience === "" ||

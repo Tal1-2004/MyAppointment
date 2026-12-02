@@ -14,7 +14,6 @@ const Review = require("../models/Review");
         experience,
         location,
         bio,
-        profileImagePosition,
       } = req.body;
 
       // Kontrollo dokumentet
@@ -346,6 +345,7 @@ const Review = require("../models/Review");
           experience,
           location,
           bio,
+          profileImagePosition,
         } = req.body;
 
         const doctor = await Doctor.findOne({

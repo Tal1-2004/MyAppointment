@@ -814,9 +814,16 @@ function Doctors() {
                         <div className="doctor-image doctor-avatar-image">
                           {doctor.profileImage ? (
                             <img
-                              src={`http://localhost:5000/${doctor.profileImage}`}
+                              src={`http://localhost:5000/${doctor.profileImage
+                                .replaceAll("\\", "/")
+                                .replace(/^\/+/, "")}`}
                               alt={doctorName}
                               className="doctor-profile-image"
+                              style={{
+                                objectPosition: `center ${
+                                  doctor.profileImagePosition ?? 50
+                                }%`,
+                              }}
                             />
                           ) : (
                             <div className="doctor-list-avatar">

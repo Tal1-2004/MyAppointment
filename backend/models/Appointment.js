@@ -49,11 +49,9 @@ const appointmentSchema = new mongoose.Schema(
       required: true,
     },
     reviewToken: {
-    type: String,
-    default: null,
-    unique: true,
-    sparse: true,
-    },
+        type: String,
+        default: undefined,
+      },
 
     reviewTokenExpires: {
       type: Date,
@@ -80,15 +78,21 @@ const appointmentSchema = new mongoose.Schema(
       unique: true,
       partialFilterExpression: {
         status: {
-          $in: [
-            "upcoming",
-            "delayed",
-            "completed",
-          ],
+          $in: ["upcoming", "delayed"],
         },
       },
     }
   );
+
+  appointmentSchema.index(
+  { reviewToken: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      reviewToken: { $type: "string" },
+    },
+  }
+);
 
 const Appointment = mongoose.model(
   "Appointment",
