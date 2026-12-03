@@ -1458,3 +1458,40 @@
     flex-direction: column;
   }
 }
+.admin-doctor-avatar {
+  overflow: hidden;
+}
+
+.admin-doctor-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-view-doctor-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 9px 13px;
+
+  background: #eff6ff;
+  color: #1d4ed8;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-view-doctor-btn:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+
+  transform: translateY(-1px);
+}

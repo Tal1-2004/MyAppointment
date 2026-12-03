@@ -1,0 +1,770 @@
+* {
+  box-sizing: border-box;
+}
+
+/* =========================
+   PAGE
+========================= */
+
+.admin-doctor-page {
+  min-height: 100vh;
+
+  padding: 38px 6% 70px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f8fafc 0%,
+      #f0fdf4 100%
+    );
+
+  color: #0f172a;
+}
+
+.admin-doctor-container {
+  width: 100%;
+  max-width: 1150px;
+
+  margin: 0 auto;
+}
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.admin-doctor-back {
+  margin-bottom: 20px;
+  padding: 8px 0;
+
+  background: transparent;
+  color: #15803d;
+
+  border: none;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.admin-doctor-back:hover {
+  color: #166534;
+
+  transform: translateX(-3px);
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+.admin-doctor-message {
+  margin-bottom: 20px;
+  padding: 13px 16px;
+
+  background: #f0fdf4;
+  color: #15803d;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.admin-doctor-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+
+  margin-bottom: 20px;
+  padding: 28px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+
+  box-shadow:
+    0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+/* =========================
+   PROFILE PHOTO
+========================= */
+
+.admin-doctor-photo {
+  width: 150px;
+  height: 150px;
+  min-width: 150px;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #dcfce7,
+      #bbf7d0
+    );
+
+  color: #15803d;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 18px;
+
+  font-size: 48px;
+  font-weight: 800;
+}
+
+.admin-doctor-photo img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================
+   IDENTITY
+========================= */
+
+.admin-doctor-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-doctor-specialties {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-bottom: 10px;
+}
+
+.admin-doctor-specialties span {
+  padding: 5px 9px;
+
+  background: #ecfdf5;
+  color: #15803d;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-doctor-identity h1 {
+  margin: 0 0 5px;
+
+  color: #0f172a;
+
+  font-size: 29px;
+  line-height: 1.2;
+}
+
+.admin-doctor-identity > p {
+  margin: 0 0 12px;
+
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-doctor-meta {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 9px 18px;
+
+  margin-bottom: 14px;
+}
+
+.admin-doctor-meta span {
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.admin-doctor-profile-status {
+  display: inline-flex;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  text-transform: capitalize;
+}
+
+.admin-doctor-profile-status.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.admin-doctor-profile-status.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.admin-doctor-profile-status.rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* =========================
+   GENERAL SECTION
+========================= */
+
+.admin-doctor-section {
+  margin-bottom: 20px;
+  padding: 25px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+
+  box-shadow:
+    0 5px 22px rgba(15, 23, 42, 0.045);
+}
+
+.admin-doctor-section-heading {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-doctor-section-heading h2 {
+  margin: 0 0 5px;
+
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.admin-doctor-section-heading p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================
+   INFORMATION GRID
+========================= */
+
+.admin-doctor-info-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.admin-doctor-info-grid > div {
+  padding: 14px;
+
+  background: #f8fafc;
+
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.admin-doctor-info-grid span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #94a3b8;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-doctor-info-grid strong {
+  display: block;
+
+  overflow-wrap: anywhere;
+
+  color: #334155;
+  font-size: 13px;
+}
+
+/* =========================
+   BIO
+========================= */
+
+.admin-doctor-bio-full {
+  margin-top: 14px;
+  padding: 16px;
+
+  background: #f8fafc;
+
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.admin-doctor-bio-full > span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #94a3b8;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-doctor-bio-full p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+}
+
+/* =========================
+   DOCUMENTS
+========================= */
+
+.admin-documents-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.admin-document-card {
+  min-width: 0;
+
+  padding: 15px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  background: #f8fafc;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  transition: 0.2s ease;
+}
+
+.admin-document-card:hover {
+  border-color: #bbf7d0;
+
+  box-shadow:
+    0 5px 15px rgba(15, 23, 42, 0.05);
+}
+
+.admin-document-icon {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  background: #ecfdf5;
+
+  border-radius: 9px;
+
+  font-size: 18px;
+}
+
+.admin-document-card > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+.admin-document-card strong {
+  overflow: hidden;
+
+  color: #334155;
+
+  font-size: 12px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-document-card
+  > div:nth-child(2)
+  > span {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.admin-document-card > a {
+  flex-shrink: 0;
+
+  padding: 6px 9px;
+
+  background: #eff6ff;
+  color: #1d4ed8;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+
+  text-decoration: none;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  transition: 0.2s ease;
+}
+
+.admin-document-card > a:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+
+  color: #ffffff;
+}
+
+/* =========================
+   AVAILABILITY
+========================= */
+
+.admin-doctor-availability {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.admin-availability-row {
+  min-height: 48px;
+
+  padding: 10px 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  background: #f8fafc;
+
+  border: 1px solid #f1f5f9;
+  border-radius: 9px;
+}
+
+.admin-availability-row > strong {
+  min-width: 90px;
+
+  color: #334155;
+
+  font-size: 12px;
+}
+
+.admin-availability-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  gap: 6px;
+}
+
+.admin-availability-time {
+  display: inline-flex;
+
+  padding: 5px 8px;
+
+  background: #ecfdf5;
+  color: #15803d;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 7px;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-day-off {
+  color: #94a3b8;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =========================
+   ADMIN ACTIONS
+========================= */
+
+.admin-doctor-actions-card {
+  padding: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 25px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+
+  box-shadow:
+    0 5px 22px rgba(15, 23, 42, 0.045);
+}
+
+.admin-doctor-actions-card h2 {
+  margin: 0 0 5px;
+
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.admin-doctor-actions-card p {
+  margin: 0;
+
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.admin-doctor-actions-buttons {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+}
+
+.admin-doctor-actions-buttons button {
+  min-height: 39px;
+
+  padding: 9px 15px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.admin-doctor-actions-buttons
+  button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-approve-doctor {
+  background: #16a34a;
+  color: #ffffff;
+
+  border: 1px solid #16a34a;
+}
+
+.admin-approve-doctor:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+
+  transform: translateY(-1px);
+}
+
+.admin-reject-doctor,
+.admin-remove-doctor {
+  background: #fff1f2;
+  color: #dc2626;
+
+  border: 1px solid #fecdd3;
+}
+
+.admin-reject-doctor:hover:not(:disabled),
+.admin-remove-doctor:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+
+  color: #ffffff;
+
+  transform: translateY(-1px);
+}
+
+.admin-rejected-info {
+  padding: 8px 12px;
+
+  background: #fee2e2;
+  color: #dc2626;
+
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =========================
+   LOADING / ERROR
+========================= */
+
+.admin-doctor-state {
+  width: 100%;
+  max-width: 550px;
+
+  margin: 100px auto;
+  padding: 35px;
+
+  text-align: center;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+.admin-doctor-state h2 {
+  margin: 0 0 8px;
+
+  color: #334155;
+  font-size: 18px;
+}
+
+.admin-doctor-state p {
+  margin: 0 0 18px;
+
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-doctor-state button {
+  padding: 9px 14px;
+
+  background: #16a34a;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+  .admin-doctor-info-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-documents-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 650px) {
+  .admin-doctor-page {
+    padding: 20px 14px 45px;
+  }
+
+  .admin-doctor-hero {
+    padding: 21px;
+
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-doctor-photo {
+    width: 115px;
+    height: 115px;
+    min-width: 115px;
+
+    font-size: 38px;
+  }
+
+  .admin-doctor-identity h1 {
+    font-size: 24px;
+  }
+
+  .admin-doctor-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-doctor-section {
+    padding: 19px;
+  }
+
+  .admin-availability-row {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .admin-availability-row > div {
+    justify-content: flex-start;
+  }
+
+  .admin-doctor-actions-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-doctor-actions-buttons {
+    width: 100%;
+
+    flex-direction: column;
+  }
+
+  .admin-doctor-actions-buttons button {
+    width: 100%;
+  }
+
+  .admin-rejected-info {
+    width: 100%;
+    text-align: center;
+  }
+}

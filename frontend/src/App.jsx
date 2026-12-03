@@ -10,6 +10,7 @@ import DoctorRegister from "./pages/DoctorRegister";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import ForDoctors from "./pages/ForDoctors";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminDoctorProfile from "./pages/AdminDoctorProfile";
 import DoctorLogin from "./pages/DoctorLogin";
 import DoctorAvailability from "./pages/DoctorAvailability";
 import DoctorProfile from "./pages/DoctorProfile";
@@ -58,6 +59,10 @@ function App() {
       <Route
         path="/admin-dashboard"
         element={<AdminDashboard />}
+      />
+      <Route
+        path="/admin/doctors/:id"
+        element={<AdminDoctorProfile />}
       />
           <Route
       path="/for-doctors"

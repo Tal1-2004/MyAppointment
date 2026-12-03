@@ -5,6 +5,7 @@ const {
   approveDoctor,
   rejectDoctor,
   getApprovedDoctorsAdmin,
+  getDoctorDetails,
   removeDoctor,
   getAllAppointments,
   cancelAppointment,
@@ -33,6 +34,12 @@ router.get("/doctors/pending", getPendingDoctors);
 
 // Merr doktorët approved
 router.get("/doctors/approved", getApprovedDoctorsAdmin);
+
+// Merr profilin e plotë të një doktori
+router.get(
+  "/doctors/:id",
+  getDoctorDetails
+);
 
 // Aprovo doktorin
 router.patch("/doctors/:id/approve", approveDoctor);

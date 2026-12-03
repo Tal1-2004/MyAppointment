@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -42,6 +46,35 @@ function AdminDashboard() {
   );
 
   // =========================
+  // FILE URL
+  // =========================
+
+  const getFileUrl = (filePath) => {
+    if (!filePath) {
+      return "";
+    }
+
+    if (filePath.startsWith("http")) {
+      return filePath;
+    }
+
+    const cleanPath = filePath
+      .replaceAll("\\", "/")
+      .replace(/^\/+/, "");
+
+    return `http://localhost:5000/${cleanPath}`;
+  };
+
+  // =========================
+  // OPEN DOCTOR PROFILE
+  // =========================
+
+  const openDoctorProfile = (doctorId) => {
+    window.location.href =
+      `/admin/doctors/${doctorId}`;
+  };
+
+  // =========================
   // GET DOCTORS
   // =========================
 
@@ -55,7 +88,8 @@ function AdminDashboard() {
           "http://localhost:5000/api/admin/doctors/pending",
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization:
+                `Bearer ${token}`,
             },
           }
         ),
@@ -64,7 +98,8 @@ function AdminDashboard() {
           "http://localhost:5000/api/admin/doctors/approved",
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization:
+                `Bearer ${token}`,
             },
           }
         ),
@@ -117,7 +152,8 @@ function AdminDashboard() {
         "http://localhost:5000/api/admin/services",
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -155,7 +191,8 @@ function AdminDashboard() {
         "http://localhost:5000/api/admin/appointments",
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -231,7 +268,8 @@ function AdminDashboard() {
           method: "PATCH",
 
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -286,7 +324,8 @@ function AdminDashboard() {
           method: "PATCH",
 
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -341,7 +380,8 @@ function AdminDashboard() {
           method: "DELETE",
 
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -404,7 +444,8 @@ function AdminDashboard() {
             "Content-Type":
               "application/json",
 
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
 
           body: JSON.stringify(
@@ -467,7 +508,8 @@ function AdminDashboard() {
             "Content-Type":
               "application/json",
 
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
 
           body: JSON.stringify({
@@ -530,7 +572,8 @@ function AdminDashboard() {
           method: "PATCH",
 
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization:
+              `Bearer ${token}`,
           },
         }
       );
@@ -578,7 +621,7 @@ function AdminDashboard() {
   };
 
   // =========================
-  // DASHBOARD STATISTICS
+  // STATISTICS
   // =========================
 
   const activeServicesCount =
@@ -630,7 +673,9 @@ function AdminDashboard() {
         <div className="admin-loading">
           <div className="admin-loading-spinner" />
 
-          <h2>Loading admin dashboard...</h2>
+          <h2>
+            Loading admin dashboard...
+          </h2>
 
           <p>
             Preparing platform information.
@@ -640,12 +685,9 @@ function AdminDashboard() {
     );
   }
 
-  // =========================
-  // JSX
-  // =========================
-
   return (
     <main className="admin-dashboard">
+
       {/* HEADER */}
 
       <header className="admin-header">
@@ -773,9 +815,7 @@ function AdminDashboard() {
             <div>
               <p>Dashboard Overview</p>
 
-              <h2>
-                Platform summary
-              </h2>
+              <h2>Platform summary</h2>
 
               <span>
                 Review the current activity
@@ -921,7 +961,6 @@ function AdminDashboard() {
               <div className="admin-status-summary">
                 <div>
                   <span className="status-dot upcoming" />
-
                   <p>Upcoming</p>
 
                   <strong>
@@ -933,7 +972,6 @@ function AdminDashboard() {
 
                 <div>
                   <span className="status-dot completed" />
-
                   <p>Completed</p>
 
                   <strong>
@@ -945,7 +983,6 @@ function AdminDashboard() {
 
                 <div>
                   <span className="status-dot cancelled" />
-
                   <p>Cancelled</p>
 
                   <strong>
@@ -960,9 +997,7 @@ function AdminDashboard() {
             <section className="admin-overview-card">
               <div className="admin-overview-card-heading">
                 <div>
-                  <h3>
-                    Quick actions
-                  </h3>
+                  <h3>Quick actions</h3>
 
                   <p>
                     Open a management section.
@@ -1049,9 +1084,7 @@ function AdminDashboard() {
             <div>
               <p>Doctor Management</p>
 
-              <h2>
-                Doctors
-              </h2>
+              <h2>Doctors</h2>
 
               <span>
                 Review applications and
@@ -1066,7 +1099,7 @@ function AdminDashboard() {
             </div>
           </div>
 
-          {/* PENDING DOCTORS */}
+          {/* PENDING */}
 
           <section className="admin-content-card">
             <div className="admin-content-card-heading">
@@ -1076,8 +1109,8 @@ function AdminDashboard() {
                 </h3>
 
                 <p>
-                  Doctors waiting for account
-                  verification.
+                  Open the full profile and
+                  review submitted documents.
                 </p>
               </div>
 
@@ -1102,109 +1135,143 @@ function AdminDashboard() {
             ) : (
               <div className="admin-doctors-grid">
                 {pendingDoctors.map(
-                  (doctor) => (
-                    <article
-                      className="admin-doctor-card pending-doctor"
-                      key={doctor._id}
-                    >
-                      <div className="admin-doctor-card-top">
-                        <div className="admin-doctor-avatar">
-                          {doctor.user?.name
-                            ?.charAt(0)
-                            .toUpperCase() ||
-                            "D"}
-                        </div>
+                  (doctor) => {
+                    const doctorName =
+                      doctor.user?.name ||
+                      "Doctor";
 
-                        <div>
-                          <h3>
-                            {doctor.user
-                              ?.name ||
-                              "Doctor"}
-                          </h3>
+                    const imageUrl =
+                      getFileUrl(
+                        doctor.profileImage
+                      );
 
-                          <p>
-                            {doctor.user
-                              ?.email ||
-                              "No email"}
-                          </p>
-                        </div>
+                    return (
+                      <article
+                        className="admin-doctor-card pending-doctor"
+                        key={doctor._id}
+                      >
+                        <div className="admin-doctor-card-top">
+                          <div className="admin-doctor-avatar">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={doctorName}
+                                style={{
+                                  objectPosition:
+                                    `center ${
+                                      doctor.profileImagePosition ??
+                                      50
+                                    }%`,
+                                }}
+                              />
+                            ) : (
+                              doctorName
+                                .charAt(0)
+                                .toUpperCase()
+                            )}
+                          </div>
 
-                        <span className="admin-doctor-status pending">
-                          Pending
-                        </span>
-                      </div>
+                          <div>
+                            <h3>
+                              {doctorName}
+                            </h3>
 
-                      <div className="admin-doctor-details">
-                        <div>
-                          <span>
-                            Specialty
+                            <p>
+                              {doctor.user
+                                ?.email ||
+                                "No email"}
+                            </p>
+                          </div>
+
+                          <span className="admin-doctor-status pending">
+                            Pending
                           </span>
-
-                          <strong>
-                            {doctor.specialties
-                              ?.length > 0
-                              ? doctor.specialties.join(
-                                  ", "
-                                )
-                              : doctor.specialty}
-                          </strong>
                         </div>
 
-                        <div>
-                          <span>
-                            Location
-                          </span>
+                        <div className="admin-doctor-details">
+                          <div>
+                            <span>
+                              Specialty
+                            </span>
 
-                          <strong>
-                            {doctor.location ||
-                              "Not provided"}
-                          </strong>
+                            <strong>
+                              {doctor.specialties
+                                ?.length > 0
+                                ? doctor.specialties.join(
+                                    ", "
+                                  )
+                                : doctor.specialty}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span>
+                              Location
+                            </span>
+
+                            <strong>
+                              {doctor.location ||
+                                "Not provided"}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span>
+                              Experience
+                            </span>
+
+                            <strong>
+                              {doctor.experience ||
+                                0}{" "}
+                              years
+                            </strong>
+                          </div>
                         </div>
 
-                        <div>
-                          <span>
-                            Experience
-                          </span>
-
-                          <strong>
-                            {doctor.experience ||
-                              0}{" "}
-                            years
-                          </strong>
-                        </div>
-                      </div>
-
-                      <div className="admin-actions">
                         <button
                           type="button"
+                          className="admin-view-doctor-btn"
                           onClick={() =>
-                            approveDoctor(
+                            openDoctorProfile(
                               doctor._id
                             )
                           }
                         >
-                          Approve
+                          View Full Profile
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            rejectDoctor(
-                              doctor._id
-                            )
-                          }
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </article>
-                  )
+                        <div className="admin-actions">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              approveDoctor(
+                                doctor._id
+                              )
+                            }
+                          >
+                            Approve
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              rejectDoctor(
+                                doctor._id
+                              )
+                            }
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  }
                 )}
               </div>
             )}
           </section>
 
-          {/* APPROVED DOCTORS */}
+          {/* APPROVED */}
 
           <section className="admin-content-card">
             <div className="admin-content-card-heading">
@@ -1240,97 +1307,131 @@ function AdminDashboard() {
             ) : (
               <div className="admin-doctors-grid">
                 {approvedDoctors.map(
-                  (doctor) => (
-                    <article
-                      className="admin-doctor-card"
-                      key={doctor._id}
-                    >
-                      <div className="admin-doctor-card-top">
-                        <div className="admin-doctor-avatar approved">
-                          {doctor.user?.name
-                            ?.charAt(0)
-                            .toUpperCase() ||
-                            "D"}
-                        </div>
+                  (doctor) => {
+                    const doctorName =
+                      doctor.user?.name ||
+                      "Doctor";
 
-                        <div>
-                          <h3>
-                            {doctor.user
-                              ?.name ||
-                              "Doctor"}
-                          </h3>
+                    const imageUrl =
+                      getFileUrl(
+                        doctor.profileImage
+                      );
 
-                          <p>
-                            {doctor.user
-                              ?.email ||
-                              "No email"}
-                          </p>
-                        </div>
-
-                        <span className="admin-doctor-status approved">
-                          Approved
-                        </span>
-                      </div>
-
-                      <div className="admin-doctor-details">
-                        <div>
-                          <span>
-                            Specialty
-                          </span>
-
-                          <strong>
-                            {doctor.specialties
-                              ?.length > 0
-                              ? doctor.specialties.join(
-                                  ", "
-                                )
-                              : doctor.specialty}
-                          </strong>
-                        </div>
-
-                        <div>
-                          <span>
-                            Location
-                          </span>
-
-                          <strong>
-                            {doctor.location ||
-                              "Not provided"}
-                          </strong>
-                        </div>
-
-                        <div>
-                          <span>
-                            Experience
-                          </span>
-
-                          <strong>
-                            {doctor.experience ||
-                              0}{" "}
-                            years
-                          </strong>
-                        </div>
-                      </div>
-
-                      {doctor.bio && (
-                        <p className="admin-doctor-bio">
-                          {doctor.bio}
-                        </p>
-                      )}
-
-                      <button
-                        type="button"
-                        className="remove-doctor-btn"
-                        onClick={() =>
-                          removeDoctor(
-                            doctor._id
-                          )
-                        }
+                    return (
+                      <article
+                        className="admin-doctor-card"
+                        key={doctor._id}
                       >
-                        Remove doctor
-                      </button>
-                    </article>
-                  )
+                        <div className="admin-doctor-card-top">
+                          <div className="admin-doctor-avatar approved">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={doctorName}
+                                style={{
+                                  objectPosition:
+                                    `center ${
+                                      doctor.profileImagePosition ??
+                                      50
+                                    }%`,
+                                }}
+                              />
+                            ) : (
+                              doctorName
+                                .charAt(0)
+                                .toUpperCase()
+                            )}
+                          </div>
+
+                          <div>
+                            <h3>
+                              {doctorName}
+                            </h3>
+
+                            <p>
+                              {doctor.user
+                                ?.email ||
+                                "No email"}
+                            </p>
+                          </div>
+
+                          <span className="admin-doctor-status approved">
+                            Approved
+                          </span>
+                        </div>
+
+                        <div className="admin-doctor-details">
+                          <div>
+                            <span>
+                              Specialty
+                            </span>
+
+                            <strong>
+                              {doctor.specialties
+                                ?.length > 0
+                                ? doctor.specialties.join(
+                                    ", "
+                                  )
+                                : doctor.specialty}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span>
+                              Location
+                            </span>
+
+                            <strong>
+                              {doctor.location ||
+                                "Not provided"}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <span>
+                              Experience
+                            </span>
+
+                            <strong>
+                              {doctor.experience ||
+                                0}{" "}
+                              years
+                            </strong>
+                          </div>
+                        </div>
+
+                        {doctor.bio && (
+                          <p className="admin-doctor-bio">
+                            {doctor.bio}
+                          </p>
+                        )}
+
+                        <button
+                          type="button"
+                          className="admin-view-doctor-btn"
+                          onClick={() =>
+                            openDoctorProfile(
+                              doctor._id
+                            )
+                          }
+                        >
+                          View Full Profile
+                        </button>
+
+                        <button
+                          type="button"
+                          className="remove-doctor-btn"
+                          onClick={() =>
+                            removeDoctor(
+                              doctor._id
+                            )
+                          }
+                        >
+                          Remove doctor
+                        </button>
+                      </article>
+                    );
+                  }
                 )}
               </div>
             )}
@@ -1395,10 +1496,8 @@ function AdminDashboard() {
                     setNewService(
                       (current) => ({
                         ...current,
-
                         name:
-                          event.target
-                            .value,
+                          event.target.value,
                       })
                     )
                   }
@@ -1422,8 +1521,7 @@ function AdminDashboard() {
                         ...current,
 
                         doctorSpecialty:
-                          event.target
-                            .value,
+                          event.target.value,
                       })
                     )
                   }
@@ -1441,10 +1539,8 @@ function AdminDashboard() {
                     setNewService(
                       (current) => ({
                         ...current,
-
                         icon:
-                          event.target
-                            .value,
+                          event.target.value,
                       })
                     )
                   }
@@ -1468,8 +1564,7 @@ function AdminDashboard() {
                         ...current,
 
                         description:
-                          event.target
-                            .value,
+                          event.target.value,
                       })
                     )
                   }

@@ -104,6 +104,38 @@ const getApprovedDoctorsAdmin = async (req, res) => {
   }
 };
 
+// Merr profilin e plotë të një doktori
+const getDoctorDetails = async (req, res) => {
+  try {
+    const doctor = await Doctor.findById(
+      req.params.id
+    ).populate(
+      "user",
+      "name email"
+    );
+
+    if (!doctor) {
+      return res.status(404).json({
+        message: "Doctor not found",
+      });
+    }
+
+    return res.status(200).json({
+      doctor,
+    });
+  } catch (error) {
+    console.error(
+      "Get doctor details error:",
+      error
+    );
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+
 // Largo doktorin dhe account-in e tij
 const removeDoctor = async (req, res) => {
   try {
@@ -189,6 +221,7 @@ module.exports = {
   approveDoctor,
   rejectDoctor,
   getApprovedDoctorsAdmin,
+  getDoctorDetails,
   removeDoctor,
   getAllAppointments,
   cancelAppointment,
