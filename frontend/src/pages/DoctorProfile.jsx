@@ -20,6 +20,11 @@ function DoctorProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [specialtyOptions, setSpecialtyOptions] =
+  useState([]);
+
+  const [specialtiesLoading, setSpecialtiesLoading] =
+    useState(true);
 
   // Fotoja e konfirmuar që do të ruhet në backend
   const [profileImage, setProfileImage] =
@@ -60,23 +65,7 @@ function DoctorProfile() {
     "Mitrovica",
   ];
 
-  const specialtyOptions = [
-    "General Practitioner",
-    "Cardiologist",
-    "Dermatologist",
-    "Neurologist",
-    "Paediatrician",
-    "Psychiatrist",
-    "Gynaecologist",
-    "Ophthalmologist",
-    "Orthopaedic Surgeon",
-    "Otolaryngologist",
-    "Urologist",
-    "Endocrinologist",
-    "Gastroenterologist",
-    "Pulmonologist",
-    "Rheumatologist",
-  ];
+  
 
   // =========================
   // PROFILE IMAGE URL
@@ -99,77 +88,132 @@ function DoctorProfile() {
   };
 
   // =========================
-  // LOAD PROFILE
-  // =========================
+// LOAD PROFILE AND SERVICES
+// =========================
 
-  useEffect(() => {
-    const fetchDoctorProfile = async () => {
-      if (!user?.id) {
-        window.location.href = "/doctor-login";
+useEffect(() => {
+  const fetchDoctorProfile = async () => {
+    if (!user?.id) {
+      window.location.href = "/doctor-login";
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setSpecialtiesLoading(true);
+      setMessage("");
+
+      const [
+        profileResponse,
+        servicesResponse,
+      ] = await Promise.all([
+        fetch(
+          `http://localhost:5000/api/doctors/profile/${user.id}`
+        ),
+
+        fetch(
+          "http://localhost:5000/api/services"
+        ),
+      ]);
+
+      const profileData =
+        await profileResponse.json();
+
+      const servicesData =
+        await servicesResponse.json();
+
+      if (!profileResponse.ok) {
+        setMessage(
+          profileData.message ||
+            "Could not load doctor profile."
+        );
+
         return;
       }
 
-      try {
-        setLoading(true);
-
-        const response = await fetch(
-          `http://localhost:5000/api/doctors/profile/${user.id}`
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          setMessage(
-            data.message ||
-              "Could not load doctor profile."
-          );
-          return;
-        }
-
-        setDoctor(data.doctor);
-        setProfileImage(null);
-
-        setProfileImagePosition(
-          data.doctor.profileImagePosition ?? 50
-        );
-
-        setImagePreview(
-          getProfileImageUrl(
-            data.doctor.profileImage
-          )
-        );
-
-        const savedSpecialties =
-          data.doctor.specialties?.length > 0
-            ? data.doctor.specialties
-            : data.doctor.specialty
-            ? [data.doctor.specialty]
-            : [];
-
-        setFormData({
-          specialties: savedSpecialties,
-          experience:
-            data.doctor.experience ?? "",
-          location:
-            data.doctor.location || "",
-          bio: data.doctor.bio || "",
-        });
-      } catch (error) {
-        console.error(
-          "Load doctor profile error:",
-          error
-        );
-
+      if (!servicesResponse.ok) {
         setMessage(
-          "Cannot connect to the server."
+          servicesData.message ||
+            "Could not load medical specialties."
         );
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    fetchDoctorProfile();
-  }, [user?.id]);
+        return;
+      }
+
+      const loadedDoctor =
+        profileData.doctor;
+
+      const savedSpecialties =
+        loadedDoctor.specialties?.length > 0
+          ? loadedDoctor.specialties
+          : loadedDoctor.specialty
+          ? [loadedDoctor.specialty]
+          : [];
+
+      const activeSpecialties =
+        (servicesData.services || []).map(
+          (service) =>
+            service.doctorSpecialty
+        );
+
+      /*
+        Ruaji edhe specialties ekzistuese të doktorit
+        në listë, edhe nëse admini i ka çaktivizu.
+        Kjo parandalon humbjen aksidentale të tyre.
+      */
+      const availableOptions = [
+        ...new Set([
+          ...activeSpecialties,
+          ...savedSpecialties,
+        ]),
+      ];
+
+      setSpecialtyOptions(
+        availableOptions
+      );
+
+      setDoctor(loadedDoctor);
+      setProfileImage(null);
+
+      setProfileImagePosition(
+        loadedDoctor.profileImagePosition ?? 50
+      );
+
+      setImagePreview(
+        getProfileImageUrl(
+          loadedDoctor.profileImage
+        )
+      );
+
+      setFormData({
+        specialties: savedSpecialties,
+
+        experience:
+          loadedDoctor.experience ?? "",
+
+        location:
+          loadedDoctor.location || "",
+
+        bio:
+          loadedDoctor.bio || "",
+      });
+    } catch (error) {
+      console.error(
+        "Load doctor profile error:",
+        error
+      );
+
+      setMessage(
+        "Cannot connect to the server."
+      );
+    } finally {
+      setLoading(false);
+      setSpecialtiesLoading(false);
+    }
+  };
+
+  fetchDoctorProfile();
+}, [user?.id]);
 
   // =========================
   // FORM
@@ -352,8 +396,6 @@ function DoctorProfile() {
   // =========================
 
   const handleSave = async () => {
-    console.log("PROFILE IMAGE BEFORE SAVE:", profileImage);
-
   if (
     formData.specialties.length === 0 ||
     formData.experience === "" ||
@@ -877,8 +919,14 @@ function DoctorProfile() {
               </label>
 
               <div className="profile-specialty-options">
-                {specialtyOptions.map(
-                  (specialty) => {
+                {specialtiesLoading ? (
+                  <p>Loading specialties...</p>
+                ) : specialtyOptions.length === 0 ? (
+                  <p>
+                    No medical specialties are currently available.
+                  </p>
+                ) : (
+                  specialtyOptions.map((specialty) => {
                     const isSelected =
                       formData.specialties.includes(
                         specialty
@@ -907,7 +955,7 @@ function DoctorProfile() {
                         {specialty}
                       </button>
                     );
-                  }
+                  })
                 )}
               </div>
 
@@ -1016,7 +1064,10 @@ function DoctorProfile() {
                   type="button"
                   className="profile-save-btn"
                   onClick={handleSave}
-                  disabled={saving}
+                  disabled={
+                      saving ||
+                      specialtiesLoading
+                    }
                 >
                   {saving
                     ? "Saving..."

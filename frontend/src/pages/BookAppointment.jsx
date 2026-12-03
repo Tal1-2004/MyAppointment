@@ -18,6 +18,9 @@ function BookAppointment() {
   const [availableDoctors, setAvailableDoctors] = useState([]);
   const [doctorsLoading, setDoctorsLoading] = useState(true);
 
+  const [activeSpecialties, setActiveSpecialties] =
+  useState([]);
+
   const [bookedTimes, setBookedTimes] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
 
@@ -29,83 +32,145 @@ function BookAppointment() {
     new Date(today.getFullYear(), today.getMonth(), 1)
   );
 
-  // =========================
-  // LOAD DOCTORS
+    // =========================
+  // LOAD DOCTORS AND SERVICES
   // =========================
 
   useEffect(() => {
-    const fetchDoctors = async () => {
+    const fetchBookingData = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:5000/api/doctors"
-        );
+        setDoctorsLoading(true);
+        setMessage("");
 
-        const data = await response.json();
+        const [
+          doctorsResponse,
+          servicesResponse,
+        ] = await Promise.all([
+          fetch(
+            "http://localhost:5000/api/doctors"
+          ),
 
-        if (!response.ok) {
+          fetch(
+            "http://localhost:5000/api/services"
+          ),
+        ]);
+
+        const doctorsData =
+          await doctorsResponse.json();
+
+        const servicesData =
+          await servicesResponse.json();
+
+        if (!doctorsResponse.ok) {
           setMessage(
-            data.message || "Could not load doctors."
+            doctorsData.message ||
+              "Could not load doctors."
           );
+
           return;
         }
 
-        const loadedDoctors = data.doctors || [];
-
-          setAvailableDoctors(loadedDoctors);
-
-          const storedDoctor = JSON.parse(
-            sessionStorage.getItem("selectedDoctor") ||
-              "null"
+        if (!servicesResponse.ok) {
+          setMessage(
+            servicesData.message ||
+              "Could not load medical specialties."
           );
 
-          if (storedDoctor?.id) {
-            const matchedDoctor = loadedDoctors.find(
+          return;
+        }
+
+        const loadedDoctors =
+          doctorsData.doctors || [];
+
+        const loadedSpecialties =
+          (servicesData.services || []).map(
+            (service) =>
+              service.doctorSpecialty
+          );
+
+        setAvailableDoctors(loadedDoctors);
+        setActiveSpecialties(
+          loadedSpecialties
+        );
+
+        const storedDoctor = JSON.parse(
+          sessionStorage.getItem(
+            "selectedDoctor"
+          ) || "null"
+        );
+
+        if (storedDoctor?.id) {
+          const matchedDoctor =
+            loadedDoctors.find(
               (doctor) =>
                 doctor._id === storedDoctor.id
             );
 
-            if (matchedDoctor) {
-              const doctorSpecialties =
-                matchedDoctor.specialties?.length
-                  ? matchedDoctor.specialties
-                  : matchedDoctor.specialty
-                  ? [matchedDoctor.specialty]
-                  : [];
+          if (matchedDoctor) {
+            const doctorSpecialties =
+              matchedDoctor.specialties?.length
+                ? matchedDoctor.specialties
+                : matchedDoctor.specialty
+                ? [matchedDoctor.specialty]
+                : [];
 
+            const activeDoctorSpecialty =
+              doctorSpecialties.find(
+                (specialty) =>
+                  loadedSpecialties.includes(
+                    specialty
+                  )
+              );
+
+            if (activeDoctorSpecialty) {
               setFormData((current) => ({
                 ...current,
+
                 specialty:
-                  doctorSpecialties[0] || "",
+                  activeDoctorSpecialty,
+
                 location:
                   matchedDoctor.location || "",
-                doctor: matchedDoctor._id,
+
+                doctor:
+                  matchedDoctor._id,
+
                 doctorName:
                   matchedDoctor.user?.name ||
                   storedDoctor.name ||
                   "Doctor",
+
                 date: "",
                 time: "",
               }));
-
-              sessionStorage.removeItem(
-                "selectedDoctor"
+            } else {
+              setMessage(
+                "This doctor's specialty is not currently available for booking."
               );
             }
           }
-                } catch (error) {
-        console.error("Load doctors error:", error);
+
+          sessionStorage.removeItem(
+            "selectedDoctor"
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Load booking data error:",
+          error
+        );
 
         setMessage(
-          "Cannot load doctors from the server."
+          "Cannot load booking information from the server."
         );
       } finally {
         setDoctorsLoading(false);
       }
     };
 
-    fetchDoctors();
+    fetchBookingData();
   }, []);
-
+  
   // =========================
   // LOAD BOOKED TIMES
   // =========================
@@ -156,22 +221,11 @@ function BookAppointment() {
   // DOCTORS / LOCATIONS
   // =========================
 
-  const specialties = [
-      ...new Set(
-        availableDoctors.flatMap((doctor) => {
-          if (
-            doctor.specialties &&
-            doctor.specialties.length > 0
-          ) {
-            return doctor.specialties;
-          }
-
-          return doctor.specialty
-            ? [doctor.specialty]
-            : [];
-        })
-      ),
-    ].sort();
+    const specialties = [
+      ...activeSpecialties,
+    ].sort((first, second) =>
+      first.localeCompare(second)
+    );
 
   const locations = [
     "Prishtina",
@@ -638,6 +692,28 @@ function BookAppointment() {
       setMessage(
         "Please complete all required fields."
       );
+      return;
+    }
+
+        if (
+      !activeSpecialties.includes(
+        formData.specialty
+      )
+    ) {
+      setMessage(
+        "This medical specialty is no longer available for booking."
+      );
+
+      setFormData((current) => ({
+        ...current,
+        specialty: "",
+        location: "",
+        doctor: "",
+        doctorName: "",
+        date: "",
+        time: "",
+      }));
+
       return;
     }
 

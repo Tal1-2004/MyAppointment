@@ -1,4 +1,7 @@
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 import "./DoctorRegister.css";
 
 function DoctorRegister() {
@@ -21,6 +24,12 @@ function DoctorRegister() {
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [specialtyOptions, setSpecialtyOptions] =
+  useState([]);
+
+  const [specialtiesLoading, setSpecialtiesLoading] =
+    useState(true);
+
 
   const [showPassword, setShowPassword] =
   useState(false);
@@ -28,28 +37,56 @@ function DoctorRegister() {
   const [showConfirmPassword, setShowConfirmPassword] =
   useState(false);
 
-  // =========================
-  // SPECIALTIES
+
+    // =========================
+  // LOAD ACTIVE SPECIALTIES
   // =========================
 
-  const specialtyOptions = [
-    "General Practitioner",
-    "Cardiologist",
-    "Dermatologist",
-    "Neurologist",
-    "Paediatrician",
-    "Psychiatrist",
-    "Gynaecologist",
-    "Ophthalmologist",
-    "Orthopaedic Surgeon",
-    "Otolaryngologist",
-    "Urologist",
-    "Endocrinologist",
-    "Gastroenterologist",
-    "Pulmonologist",
-    "Rheumatologist",
-  ];
+  useEffect(() => {
+    const fetchSpecialties = async () => {
+      try {
+        setSpecialtiesLoading(true);
 
+        const response = await fetch(
+          "http://localhost:5000/api/services"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          setMessage(
+            data.message ||
+              "Could not load medical specialties."
+          );
+
+          return;
+        }
+
+        const activeSpecialties =
+          (data.services || []).map(
+            (service) =>
+              service.doctorSpecialty
+          );
+
+        setSpecialtyOptions(
+          activeSpecialties
+        );
+      } catch (error) {
+        console.error(
+          "Load specialties error:",
+          error
+        );
+
+        setMessage(
+          "Cannot load medical specialties."
+        );
+      } finally {
+        setSpecialtiesLoading(false);
+      }
+    };
+
+    fetchSpecialties();
+  }, []);
   // =========================
   // FORM CHANGE
   // =========================
@@ -307,34 +344,42 @@ function DoctorRegister() {
               </span>
             </label>
 
-            <div className="doctor-register-specialties">
-              {specialtyOptions.map((specialty) => {
-                const selected =
-                  formData.specialties.includes(
-                    specialty
-                  );
+             <div className="doctor-register-specialties">
+              {specialtiesLoading ? (
+                <p>Loading specialties...</p>
+              ) : specialtyOptions.length === 0 ? (
+                <p>
+                  No medical specialties are currently available.
+                </p>
+              ) : (
+                specialtyOptions.map((specialty) => {
+                  const selected =
+                    formData.specialties.includes(
+                      specialty
+                    );
 
-                return (
-                  <button
-                    key={specialty}
-                    type="button"
-                    className={
-                      selected
-                        ? "doctor-register-specialty specialty-active"
-                        : "doctor-register-specialty"
-                    }
-                    onClick={() =>
-                      handleSpecialtyToggle(
-                        specialty
-                      )
-                    }
-                  >
-                    {selected ? "✓ " : ""}
-                    {specialty}
-                  </button>
-                );
-              })}
-            </div>
+                  return (
+                    <button
+                      key={specialty}
+                      type="button"
+                      className={
+                        selected
+                          ? "doctor-register-specialty specialty-active"
+                          : "doctor-register-specialty"
+                      }
+                      onClick={() =>
+                        handleSpecialtyToggle(
+                          specialty
+                        )
+                      }
+                    >
+                      {selected ? "✓ " : ""}
+                      {specialty}
+                    </button>
+                  );
+                })
+              )}
+            </div> 
 
             <small>
               Select one or two medical specialties.
@@ -609,7 +654,7 @@ function DoctorRegister() {
           <button
             type="submit"
             className="doctor-register-btn"
-            disabled={loading}
+            disabled={loading || specialtiesLoading}
           >
             {loading
               ? "Submitting application..."
