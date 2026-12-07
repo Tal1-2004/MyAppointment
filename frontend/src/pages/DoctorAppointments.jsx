@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import "./DoctorAppointments.css";
 
 function DoctorAppointments() {
-
   const params = new URLSearchParams(
-  window.location.search
+    window.location.search
   );
 
   const highlightedAppointmentId =
@@ -19,11 +18,20 @@ function DoctorAppointments() {
     localStorage.getItem("token") ||
     sessionStorage.getItem("token");
 
-  const [appointments, setAppointments] = useState([]);
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
-  const [updatingId, setUpdatingId] = useState(null);
+  const [appointments, setAppointments] =
+    useState([]);
+
+  const [activeFilter, setActiveFilter] =
+    useState("all");
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [message, setMessage] =
+    useState("");
+
+  const [updatingId, setUpdatingId] =
+    useState(null);
 
   // =========================
   // LOAD APPOINTMENTS
@@ -32,18 +40,22 @@ function DoctorAppointments() {
   useEffect(() => {
     const fetchAppointments = async () => {
       if (!user?.id) {
-        window.location.href = "/doctor-login";
+        window.location.href =
+          "/doctor-login";
+
         return;
       }
 
       try {
         setLoading(true);
+        setMessage("");
 
         const response = await fetch(
           `http://localhost:5000/api/appointments/doctor/user/${user.id}`
         );
 
-        const data = await response.json();
+        const data =
+          await response.json();
 
         if (!response.ok) {
           setMessage(
@@ -54,7 +66,9 @@ function DoctorAppointments() {
           return;
         }
 
-        setAppointments(data.appointments || []);
+        setAppointments(
+          data.appointments || []
+        );
       } catch (error) {
         console.error(
           "Load appointments error:",
@@ -72,41 +86,41 @@ function DoctorAppointments() {
     fetchAppointments();
   }, [user?.id]);
 
-      // =========================
-    // HIGHLIGHT APPOINTMENT
-    // =========================
+  // =========================
+  // HIGHLIGHT APPOINTMENT
+  // =========================
 
-    useEffect(() => {
-      if (
-        loading ||
-        !highlightedAppointmentId
-      ) {
-        return;
+  useEffect(() => {
+    if (
+      loading ||
+      !highlightedAppointmentId
+    ) {
+      return;
+    }
+
+    setActiveFilter("all");
+
+    const timer = setTimeout(() => {
+      const appointmentElement =
+        document.getElementById(
+          `appointment-${highlightedAppointmentId}`
+        );
+
+      if (appointmentElement) {
+        appointmentElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
       }
+    }, 100);
 
-      setActiveFilter("all");
-
-      const timer = setTimeout(() => {
-        const appointmentElement =
-          document.getElementById(
-            `appointment-${highlightedAppointmentId}`
-          );
-
-        if (appointmentElement) {
-          appointmentElement.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-          });
-        }
-      }, 100);
-
-      return () => {
-        clearTimeout(timer);
-      };
-    }, [
-      loading,
-      highlightedAppointmentId,
-    ]);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [
+    loading,
+    highlightedAppointmentId,
+  ]);
 
   // =========================
   // UPDATE STATUS
@@ -126,8 +140,11 @@ function DoctorAppointments() {
           method: "PATCH",
 
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            "Content-Type":
+              "application/json",
+
+            Authorization:
+              `Bearer ${token}`,
           },
 
           body: JSON.stringify({
@@ -136,7 +153,8 @@ function DoctorAppointments() {
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok) {
         setMessage(
@@ -152,7 +170,8 @@ function DoctorAppointments() {
           appointment._id === id
             ? {
                 ...appointment,
-                status: data.appointment.status,
+                status:
+                  data.appointment.status,
               }
             : appointment
         )
@@ -162,11 +181,15 @@ function DoctorAppointments() {
         setMessage(
           "Appointment marked as completed."
         );
-      } else if (status === "delayed") {
+      } else if (
+        status === "delayed"
+      ) {
         setMessage(
           "Appointment marked as delayed."
         );
-      } else if (status === "cancelled") {
+      } else if (
+        status === "cancelled"
+      ) {
         setMessage(
           "Appointment cancelled successfully."
         );
@@ -194,7 +217,8 @@ function DoctorAppointments() {
       ? appointments
       : appointments.filter(
           (appointment) =>
-            appointment.status === activeFilter
+            appointment.status ===
+            activeFilter
         );
 
   const getCount = (status) => {
@@ -209,7 +233,7 @@ function DoctorAppointments() {
   };
 
   // =========================
-  // DATE
+  // DATE HELPERS
   // =========================
 
   const formatDate = (dateValue) => {
@@ -221,6 +245,120 @@ function DoctorAppointments() {
       year: "numeric",
     });
   };
+
+  const getLocalDateKey = (
+    dateValue
+  ) => {
+    const date = new Date(dateValue);
+
+    const year =
+      date.getFullYear();
+
+    const month = String(
+      date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+      date.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const getDateLabel = (
+    dateValue
+  ) => {
+    const appointmentDate =
+      new Date(dateValue);
+
+    appointmentDate.setHours(
+      0,
+      0,
+      0,
+      0
+    );
+
+    const today = new Date();
+
+    today.setHours(
+      0,
+      0,
+      0,
+      0
+    );
+
+    const tomorrow =
+      new Date(today);
+
+    tomorrow.setDate(
+      today.getDate() + 1
+    );
+
+    if (
+      appointmentDate.getTime() ===
+      today.getTime()
+    ) {
+      return "Today";
+    }
+
+    if (
+      appointmentDate.getTime() ===
+      tomorrow.getTime()
+    ) {
+      return "Tomorrow";
+    }
+
+    return formatDate(dateValue);
+  };
+
+  // =========================
+  // GROUP APPOINTMENTS BY DATE
+  // =========================
+
+  const groupedAppointments =
+    filteredAppointments.reduce(
+      (groups, appointment) => {
+        const dateKey =
+          getLocalDateKey(
+            appointment.date
+          );
+
+        if (!groups[dateKey]) {
+          groups[dateKey] = [];
+        }
+
+        groups[dateKey].push(
+          appointment
+        );
+
+        return groups;
+      },
+      {}
+    );
+
+  const sortedAppointmentGroups =
+    Object.entries(
+      groupedAppointments
+    )
+      .sort(
+        ([firstDate], [secondDate]) =>
+          new Date(firstDate) -
+          new Date(secondDate)
+      )
+      .map(
+        ([date, items]) => ({
+          date,
+
+          appointments: [
+            ...items,
+          ].sort(
+            (first, second) =>
+              first.time.localeCompare(
+                second.time
+              )
+          ),
+        })
+      );
 
   // =========================
   // JSX
@@ -303,7 +441,8 @@ function DoctorAppointments() {
               Loading appointments...
             </h3>
           </div>
-        ) : filteredAppointments.length === 0 ? (
+        ) : filteredAppointments.length ===
+          0 ? (
           <div className="appointments-empty">
             <div>📅</div>
 
@@ -322,182 +461,268 @@ function DoctorAppointments() {
           </div>
         ) : (
           <div className="doctor-all-appointments">
-            {filteredAppointments.map(
-              (appointment) => (
-                <article
-                  key={appointment._id}
-                  id={`appointment-${appointment._id}`}
-                  className={
-                    appointment._id ===
-                    highlightedAppointmentId
-                      ? "doctor-full-appointment-card appointment-highlighted"
-                      : "doctor-full-appointment-card"
-                  }
+
+            {sortedAppointmentGroups.map(
+              (group) => (
+                <section
+                  className="appointment-date-group"
+                  key={group.date}
                 >
 
-                  {/* PATIENT */}
+                  {/* DATE HEADER */}
 
-                  <div className="full-appointment-patient">
-                    <div className="appointment-patient-avatar">
-                      {appointment.patient?.name
-                        ?.charAt(0)
-                        .toUpperCase() || "P"}
-                    </div>
-
+                  <div className="appointment-date-header">
                     <div>
-                      <strong>
-                        {appointment.patient
-                          ?.name ||
-                          "Patient"}
-                      </strong>
-
                       <span>
-                        {appointment.patient
-                          ?.email ||
-                          "No email"}
+                        {
+                          getDateLabel(
+                            group.date
+                          )
+                        }
                       </span>
+
+                      {[
+                        "Today",
+                        "Tomorrow",
+                      ].includes(
+                        getDateLabel(
+                          group.date
+                        )
+                      ) && (
+                        <strong>
+                          {formatDate(
+                            group.date
+                          )}
+                        </strong>
+                      )}
                     </div>
+
+                    <small>
+                      {
+                        group
+                          .appointments
+                          .length
+                      }{" "}
+                      {group.appointments
+                        .length === 1
+                        ? "appointment"
+                        : "appointments"}
+                    </small>
                   </div>
 
-                  {/* INFORMATION */}
+                  {/* APPOINTMENTS */}
 
-                  <div className="full-appointment-info">
-                    <div>
-                      <span>Date</span>
+                  <div className="appointment-date-list">
+                    {group.appointments.map(
+                      (appointment) => (
+                        <article
+                          key={
+                            appointment._id
+                          }
+                          id={`appointment-${appointment._id}`}
+                          className={
+                            appointment._id ===
+                            highlightedAppointmentId
+                              ? "doctor-full-appointment-card appointment-highlighted"
+                              : "doctor-full-appointment-card"
+                          }
+                        >
 
-                      <strong>
-                        {formatDate(
-                          appointment.date
-                        )}
-                      </strong>
-                    </div>
+                          {/* PATIENT */}
 
-                    <div>
-                      <span>Time</span>
+                          <div className="full-appointment-patient">
+                            <div className="appointment-patient-avatar">
+                              {appointment.patient
+                                ?.name
+                                ?.charAt(
+                                  0
+                                )
+                                .toUpperCase() ||
+                                "P"}
+                            </div>
 
-                      <strong>
-                        {appointment.time}
-                      </strong>
-                    </div>
+                            <div>
+                              <strong>
+                                {appointment
+                                  .patient
+                                  ?.name ||
+                                  "Patient"}
+                              </strong>
 
-                    <div>
-                      <span>Specialty</span>
+                              <span>
+                                {appointment
+                                  .patient
+                                  ?.email ||
+                                  "No email"}
+                              </span>
+                            </div>
+                          </div>
 
-                      <strong>
-                        {appointment.specialty}
-                      </strong>
-                    </div>
+                          {/* INFORMATION */}
 
-                    <div>
-                      <span>Status</span>
+                          <div className="full-appointment-info">
 
-                      <strong
-                        className={`full-status status-${appointment.status}`}
-                      >
-                        {appointment.status}
-                      </strong>
-                    </div>
+                            <div>
+                              <span>
+                                Date
+                              </span>
+
+                              <strong>
+                                {formatDate(
+                                  appointment.date
+                                )}
+                              </strong>
+                            </div>
+
+                            <div>
+                              <span>
+                                Time
+                              </span>
+
+                              <strong>
+                                {
+                                  appointment.time
+                                }
+                              </strong>
+                            </div>
+
+                            <div>
+                              <span>
+                                Specialty
+                              </span>
+
+                              <strong>
+                                {
+                                  appointment.specialty
+                                }
+                              </strong>
+                            </div>
+
+                            <div>
+                              <span>
+                                Status
+                              </span>
+
+                              <strong
+                                className={`full-status status-${appointment.status}`}
+                              >
+                                {
+                                  appointment.status
+                                }
+                              </strong>
+                            </div>
+
+                          </div>
+
+                          {/* REASON */}
+
+                          <div className="full-appointment-reason">
+                            <span>
+                              Reason for visit
+                            </span>
+
+                            <p>
+                              {appointment.reason?.trim()
+                                ? appointment.reason
+                                : "No reason was provided by the patient."}
+                            </p>
+                          </div>
+
+                          {/* UPCOMING ACTIONS */}
+
+                          {appointment.status ===
+                            "upcoming" && (
+                            <div className="full-appointment-actions">
+
+                              <button
+                                type="button"
+                                className="appointment-complete-btn"
+                                disabled={
+                                  updatingId ===
+                                  appointment._id
+                                }
+                                onClick={() =>
+                                  updateAppointmentStatus(
+                                    appointment._id,
+                                    "completed"
+                                  )
+                                }
+                              >
+                                ✓ Mark Completed
+                              </button>
+
+                              <button
+                                type="button"
+                                className="appointment-delay-btn"
+                                disabled={
+                                  updatingId ===
+                                  appointment._id
+                                }
+                                onClick={() =>
+                                  updateAppointmentStatus(
+                                    appointment._id,
+                                    "delayed"
+                                  )
+                                }
+                              >
+                                🕒 Mark Delayed
+                              </button>
+
+                            </div>
+                          )}
+
+                          {/* DELAYED ACTIONS */}
+
+                          {appointment.status ===
+                            "delayed" && (
+                            <div className="full-appointment-actions">
+
+                              <button
+                                type="button"
+                                className="appointment-complete-btn"
+                                disabled={
+                                  updatingId ===
+                                  appointment._id
+                                }
+                                onClick={() =>
+                                  updateAppointmentStatus(
+                                    appointment._id,
+                                    "completed"
+                                  )
+                                }
+                              >
+                                ✓ Mark Completed
+                              </button>
+
+                              <button
+                                type="button"
+                                className="appointment-cancel-btn"
+                                disabled={
+                                  updatingId ===
+                                  appointment._id
+                                }
+                                onClick={() =>
+                                  updateAppointmentStatus(
+                                    appointment._id,
+                                    "cancelled"
+                                  )
+                                }
+                              >
+                                ✕ Cancel Appointment
+                              </button>
+
+                            </div>
+                          )}
+
+                        </article>
+                      )
+                    )}
                   </div>
 
-                  {/* REASON */}
-
-                  <div className="full-appointment-reason">
-                    <span>
-                      Reason for visit
-                    </span>
-
-                    <p>
-                      {appointment.reason?.trim()
-                        ? appointment.reason
-                        : "No reason was provided by the patient."}
-                    </p>
-                  </div>
-
-                  {/* UPCOMING ACTIONS */}
-
-                  {appointment.status ===
-                    "upcoming" && (
-                    <div className="full-appointment-actions">
-                      <button
-                        type="button"
-                        className="appointment-complete-btn"
-                        disabled={
-                          updatingId ===
-                          appointment._id
-                        }
-                        onClick={() =>
-                          updateAppointmentStatus(
-                            appointment._id,
-                            "completed"
-                          )
-                        }
-                      >
-                        ✓ Mark Completed
-                      </button>
-
-                      <button
-                        type="button"
-                        className="appointment-delay-btn"
-                        disabled={
-                          updatingId ===
-                          appointment._id
-                        }
-                        onClick={() =>
-                          updateAppointmentStatus(
-                            appointment._id,
-                            "delayed"
-                          )
-                        }
-                      >
-                        🕒 Mark Delayed
-                      </button>
-                    </div>
-                  )}
-
-                  {/* DELAYED ACTIONS */}
-
-                  {appointment.status ===
-                    "delayed" && (
-                    <div className="full-appointment-actions">
-                      <button
-                        type="button"
-                        className="appointment-complete-btn"
-                        disabled={
-                          updatingId ===
-                          appointment._id
-                        }
-                        onClick={() =>
-                          updateAppointmentStatus(
-                            appointment._id,
-                            "completed"
-                          )
-                        }
-                      >
-                        ✓ Mark Completed
-                      </button>
-
-                      <button
-                        type="button"
-                        className="appointment-cancel-btn"
-                        disabled={
-                          updatingId ===
-                          appointment._id
-                        }
-                        onClick={() =>
-                          updateAppointmentStatus(
-                            appointment._id,
-                            "cancelled"
-                          )
-                        }
-                      >
-                        ✕ Cancel Appointment
-                      </button>
-                    </div>
-                  )}
-
-                </article>
+                </section>
               )
             )}
+
           </div>
         )}
 

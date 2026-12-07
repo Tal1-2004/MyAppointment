@@ -1351,20 +1351,22 @@ useEffect(() => {
             </div>
 
             <div>
-              <span>Rating</span>
+            <span>Rating</span>
 
-              <strong>
-                ⭐ {doctor.rating || 0}
-              </strong>
-            </div>
+            <strong>
+              ⭐ {Number(
+                doctor.averageRating || 0
+              ).toFixed(1)}
+            </strong>
+          </div>
 
-            <div>
-              <span>Reviews</span>
+          <div>
+            <span>Reviews</span>
 
-              <strong>
-                {doctor.reviews || 0}
-              </strong>
-            </div>
+            <strong>
+              {doctor.reviewCount || 0}
+            </strong>
+          </div>
           </div>
         </section>
       </div>
