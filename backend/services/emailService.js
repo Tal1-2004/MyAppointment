@@ -8,6 +8,10 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// ==============================
+// APPOINTMENT CONFIRMATION EMAIL
+// ==============================
+
 const sendAppointmentConfirmation = async ({
   email,
   patientName,
@@ -16,17 +20,38 @@ const sendAppointmentConfirmation = async ({
   date,
   time,
   bookingId,
+
+  // Clinic information
+  clinicName,
+  clinicAddress,
+  clinicLatitude,
+  clinicLongitude,
 }) => {
-  const formattedDate = new Date(date).toLocaleDateString("en-GB", {
+  const formattedDate = new Date(
+    date
+  ).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   });
 
+  // Google Maps directions link
+  const directionsUrl =
+    clinicLatitude != null &&
+    clinicLongitude != null
+      ? `https://www.google.com/maps/dir/?api=1&destination=${clinicLatitude},${clinicLongitude}`
+      : "";
+
   await transporter.sendMail({
     from: `"MyAppointment" <${process.env.EMAIL_USER}>`,
     to: email,
-    subject: "Appointment Confirmation - MyAppointment",
+
+    subject:
+      "Appointment Confirmation - MyAppointment",
+
+    // ==============================
+    // PLAIN TEXT VERSION
+    // ==============================
 
     text: `
 Appointment Confirmed
@@ -38,10 +63,22 @@ Date: ${formattedDate}
 Time: ${time}
 Booking ID: ${bookingId}
 
+${clinicName ? `Clinic: ${clinicName}` : ""}
+${clinicAddress ? `Address: ${clinicAddress}` : ""}
+${
+  directionsUrl
+    ? `Get Directions: ${directionsUrl}`
+    : ""
+}
+
 Please arrive 10 minutes before your scheduled appointment.
 
 MyAppointment
     `,
+
+    // ==============================
+    // HTML VERSION
+    // ==============================
 
     html: `
       <div style="
@@ -59,22 +96,33 @@ MyAppointment
           overflow:hidden;
         ">
 
+          <!-- HEADER -->
+
           <div style="
             background:#18a875;
             padding:24px;
             text-align:center;
             color:white;
           ">
-            <h1 style="margin:0;font-size:24px;">
+            <h1 style="
+              margin:0;
+              font-size:24px;
+            ">
               MyAppointment
             </h1>
 
-            <p style="margin:8px 0 0;">
+            <p style="
+              margin:8px 0 0;
+            ">
               Appointment Confirmation
             </p>
           </div>
 
+          <!-- CONTENT -->
+
           <div style="padding:30px;">
+
+            <!-- SUCCESS -->
 
             <div style="
               text-align:center;
@@ -109,43 +157,180 @@ MyAppointment
               </p>
             </div>
 
+            <!-- APPOINTMENT DETAILS -->
+
             <div style="
               border:1px solid #e5eee9;
               border-radius:12px;
               overflow:hidden;
             ">
 
-              <div style="padding:14px 18px;border-bottom:1px solid #edf2f0;">
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
                 <strong>Patient:</strong>
                 ${patientName}
               </div>
 
-              <div style="padding:14px 18px;border-bottom:1px solid #edf2f0;">
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
                 <strong>Doctor:</strong>
                 ${doctorName}
               </div>
 
-              <div style="padding:14px 18px;border-bottom:1px solid #edf2f0;">
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
                 <strong>Specialty:</strong>
                 ${specialty}
               </div>
 
-              <div style="padding:14px 18px;border-bottom:1px solid #edf2f0;">
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
                 <strong>Date:</strong>
                 ${formattedDate}
               </div>
 
-              <div style="padding:14px 18px;border-bottom:1px solid #edf2f0;">
+              <div style="
+                padding:14px 18px;
+                border-bottom:1px solid #edf2f0;
+              ">
                 <strong>Time:</strong>
                 ${time}
               </div>
 
-              <div style="padding:14px 18px;">
+              <div style="
+                padding:14px 18px;
+              ">
                 <strong>Booking ID:</strong>
                 ${bookingId}
               </div>
 
             </div>
+
+            <!-- CLINIC LOCATION -->
+
+            ${
+              clinicName ||
+              clinicAddress ||
+              directionsUrl
+                ? `
+                  <div style="
+                    margin-top:20px;
+                    padding:20px;
+                    background:#f8faf9;
+                    border:1px solid #e5eee9;
+                    border-radius:12px;
+                  ">
+
+                    <h3 style="
+                      margin:0 0 15px;
+                      color:#183a31;
+                      font-size:16px;
+                    ">
+                      Clinic Location
+                    </h3>
+
+                    ${
+                      clinicName
+                        ? `
+                          <div style="
+                            margin-bottom:12px;
+                          ">
+                            <div style="
+                              color:#94a3b8;
+                              font-size:11px;
+                              font-weight:bold;
+                              text-transform:uppercase;
+                              margin-bottom:4px;
+                            ">
+                              Clinic
+                            </div>
+
+                            <div style="
+                              color:#334155;
+                              font-size:14px;
+                              font-weight:bold;
+                            ">
+                              ${clinicName}
+                            </div>
+                          </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                      clinicAddress
+                        ? `
+                          <div style="
+                            margin-bottom:${
+                              directionsUrl
+                                ? "18px"
+                                : "0"
+                            };
+                          ">
+                            <div style="
+                              color:#94a3b8;
+                              font-size:11px;
+                              font-weight:bold;
+                              text-transform:uppercase;
+                              margin-bottom:4px;
+                            ">
+                              Address
+                            </div>
+
+                            <div style="
+                              color:#475569;
+                              font-size:14px;
+                              line-height:1.5;
+                            ">
+                              ${clinicAddress}
+                            </div>
+                          </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                      directionsUrl
+                        ? `
+                          <div style="
+                            text-align:center;
+                            margin-top:18px;
+                          ">
+                            <a
+                              href="${directionsUrl}"
+                              target="_blank"
+                              style="
+                                display:inline-block;
+                                padding:12px 22px;
+                                background:#18a875;
+                                color:#ffffff;
+                                text-decoration:none;
+                                border-radius:9px;
+                                font-weight:bold;
+                                font-size:14px;
+                              "
+                            >
+                              Get Directions
+                            </a>
+                          </div>
+                        `
+                        : ""
+                    }
+
+                  </div>
+                `
+                : ""
+            }
+
+            <!-- ARRIVAL NOTICE -->
 
             <p style="
               margin-top:25px;
@@ -160,6 +345,8 @@ MyAppointment
             </p>
 
           </div>
+
+          <!-- FOOTER -->
 
           <div style="
             padding:18px;
@@ -181,16 +368,16 @@ MyAppointment
 // APPOINTMENT COMPLETED EMAIL
 // ==============================
 
-  const sendAppointmentCompletedEmail = async ({
-    email,
-    patientName,
-    doctorName,
-    specialty,
-    date,
-    time,
-    appointmentId,
-    reviewToken,
-  }) => {
+const sendAppointmentCompletedEmail = async ({
+  email,
+  patientName,
+  doctorName,
+  specialty,
+  date,
+  time,
+  appointmentId,
+  reviewToken,
+}) => {
   const formattedDate =
     new Date(date).toLocaleDateString(
       "en-GB",

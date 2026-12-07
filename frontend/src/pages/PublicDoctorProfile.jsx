@@ -5,6 +5,13 @@ import {
 
 import { useParams } from "react-router";
 
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+} from "react-leaflet";
+
+import "leaflet/dist/leaflet.css";
 import "./PublicDoctorProfile.css";
 
 function PublicDoctorProfile() {
@@ -327,6 +334,108 @@ const availableDays = availabilityDays.filter(
               : "No biography has been provided yet."}
           </p>
         </section>
+
+        {/* CLINIC LOCATION */}
+
+        {doctor.clinicName ||
+        doctor.clinicAddress ||
+        (doctor.clinicLatitude != null &&
+          doctor.clinicLongitude != null) ? (
+          <section className="public-profile-section public-clinic-section">
+            <div className="public-clinic-heading">
+              <div>
+                <h2>Clinic Location</h2>
+
+                <p>
+                  Location for your appointment with this doctor.
+                </p>
+              </div>
+            </div>
+
+            <div className="public-clinic-info">
+              {doctor.clinicName && (
+                <div className="public-clinic-detail">
+                  <span>🏥</span>
+
+                  <div>
+                    <small>Clinic</small>
+                    <strong>
+                      {doctor.clinicName}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              {doctor.clinicAddress && (
+                <div className="public-clinic-detail">
+                  <span>📍</span>
+
+                  <div>
+                    <small>Address</small>
+                    <strong>
+                      {doctor.clinicAddress}
+                    </strong>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {doctor.clinicLatitude != null &&
+              doctor.clinicLongitude != null && (
+                <>
+                  <div className="public-clinic-map">
+                    <MapContainer
+                      center={[
+                        Number(
+                          doctor.clinicLatitude
+                        ),
+                        Number(
+                          doctor.clinicLongitude
+                        ),
+                      ]}
+                      zoom={16}
+                      style={{
+                        height: "320px",
+                        width: "100%",
+                      }}
+                      dragging={false}
+                      touchZoom={false}
+                      doubleClickZoom={false}
+                      scrollWheelZoom={false}
+                      boxZoom={false}
+                      keyboard={false}
+                      zoomControl={false}
+                    >
+                      <TileLayer
+                        attribution='&copy; OpenStreetMap contributors'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+
+                      <Marker
+                        position={[
+                          Number(
+                            doctor.clinicLatitude
+                          ),
+                          Number(
+                            doctor.clinicLongitude
+                          ),
+                        ]}
+                      />
+                    </MapContainer>
+                  </div>
+
+                  <a
+                    className="public-get-directions"
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${doctor.clinicLatitude},${doctor.clinicLongitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Get Directions ↗
+                  </a>
+                </>
+              )}
+          </section>
+        ) : null}
 
         {/* AVAILABILITY */}
 

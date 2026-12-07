@@ -44,6 +44,28 @@ const doctorSchema = new mongoose.Schema(
       trim: true,
     },
 
+    clinicName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    clinicAddress: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    clinicLatitude: {
+      type: Number,
+      default: null,
+    },
+
+    clinicLongitude: {
+      type: Number,
+      default: null,
+    },
+
     bio: {
       type: String,
       required: true,

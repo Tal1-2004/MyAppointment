@@ -346,6 +346,10 @@ const Review = require("../models/Review");
           location,
           bio,
           profileImagePosition,
+          clinicName,
+          clinicAddress,
+          clinicLatitude,
+          clinicLongitude,
         } = req.body;
 
         const doctor = await Doctor.findOne({
@@ -372,6 +376,46 @@ const Review = require("../models/Review");
 
         if (location !== undefined) {
           doctor.location = location;
+        }
+
+        // =========================
+        // CLINIC LOCATION
+        // =========================
+
+        if (clinicName !== undefined) {
+          doctor.clinicName = clinicName;
+        }
+
+        if (clinicAddress !== undefined) {
+          doctor.clinicAddress = clinicAddress;
+        }
+
+        if (clinicLatitude !== undefined && clinicLatitude !== "") {
+          const latitude = Number(clinicLatitude);
+
+          if (Number.isNaN(latitude) || latitude < -90 || latitude > 90) {
+            return res.status(400).json({
+              message: "Invalid clinic latitude",
+            });
+          }
+
+          doctor.clinicLatitude = latitude;
+        }
+
+        if (clinicLongitude !== undefined && clinicLongitude !== "") {
+          const longitude = Number(clinicLongitude);
+
+          if (
+            Number.isNaN(longitude) ||
+            longitude < -180 ||
+            longitude > 180
+          ) {
+            return res.status(400).json({
+              message: "Invalid clinic longitude",
+            });
+          }
+
+          doctor.clinicLongitude = longitude;
         }
 
         // =========================

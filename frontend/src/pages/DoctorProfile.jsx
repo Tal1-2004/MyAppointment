@@ -1,5 +1,44 @@
 import { useEffect, useState } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  useMapEvents,
+} from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 import "./DoctorProfile.css";
+
+function ClinicLocationMarker({
+  position,
+  setPosition,
+  editing,
+}) {
+  useMapEvents({
+    click(e) {
+      if (!editing) {
+        return;
+      }
+
+      setPosition({
+        lat: e.latlng.lat,
+        lng: e.latlng.lng,
+      });
+    },
+  });
+
+  if (!position) {
+    return null;
+  }
+
+  return (
+    <Marker
+      position={[
+        position.lat,
+        position.lng,
+      ]}
+    />
+  );
+}
 
 function DoctorProfile() {
   const user = JSON.parse(
@@ -8,11 +47,15 @@ function DoctorProfile() {
   );
 
   const [doctor, setDoctor] = useState(null);
+  const [clinicPosition, setClinicPosition] =
+  useState(null);
 
   const [formData, setFormData] = useState({
     specialties: [],
     experience: "",
     location: "",
+    clinicName: "",
+    clinicAddress: "",
     bio: "",
   });
 
@@ -175,6 +218,18 @@ useEffect(() => {
       setDoctor(loadedDoctor);
       setProfileImage(null);
 
+      if (
+        loadedDoctor.clinicLatitude != null &&
+        loadedDoctor.clinicLongitude != null
+      ) {
+        setClinicPosition({
+          lat: Number(loadedDoctor.clinicLatitude),
+          lng: Number(loadedDoctor.clinicLongitude),
+        });
+      } else {
+        setClinicPosition(null);
+      }
+
       setProfileImagePosition(
         loadedDoctor.profileImagePosition ?? 50
       );
@@ -186,17 +241,23 @@ useEffect(() => {
       );
 
       setFormData({
-        specialties: savedSpecialties,
+      specialties: savedSpecialties,
 
-        experience:
-          loadedDoctor.experience ?? "",
+      experience:
+        loadedDoctor.experience ?? "",
 
-        location:
-          loadedDoctor.location || "",
+      location:
+        loadedDoctor.location || "",
 
-        bio:
-          loadedDoctor.bio || "",
-      });
+      clinicName:
+        loadedDoctor.clinicName || "",
+
+      clinicAddress:
+        loadedDoctor.clinicAddress || "",
+
+      bio:
+        loadedDoctor.bio || "",
+    });
     } catch (error) {
       console.error(
         "Load doctor profile error:",
@@ -353,6 +414,18 @@ useEffect(() => {
       return;
     }
 
+    if (
+      doctor.clinicLatitude != null &&
+      doctor.clinicLongitude != null
+    ) {
+      setClinicPosition({
+        lat: Number(doctor.clinicLatitude),
+        lng: Number(doctor.clinicLongitude),
+      });
+    } else {
+      setClinicPosition(null);
+    }
+
     setFormData({
       specialties:
         doctor.specialties?.length > 0
@@ -366,6 +439,12 @@ useEffect(() => {
 
       location:
         doctor.location || "",
+
+      clinicName:
+        doctor.clinicName || "",
+
+      clinicAddress:
+        doctor.clinicAddress || "",
 
       bio:
         doctor.bio || "",
@@ -452,6 +531,27 @@ useEffect(() => {
     "location",
     formData.location.trim()
   );
+    profileData.append(
+    "clinicName",
+    formData.clinicName.trim()
+  );
+
+  profileData.append(
+    "clinicAddress",
+    formData.clinicAddress.trim()
+  );
+
+  if (clinicPosition) {
+  profileData.append(
+    "clinicLatitude",
+    clinicPosition.lat
+  );
+
+  profileData.append(
+    "clinicLongitude",
+    clinicPosition.lng
+  );
+}
 
   profileData.append(
     "bio",
@@ -500,6 +600,18 @@ useEffect(() => {
     // Profili i ri prej backend-it
     setDoctor(data.doctor);
 
+    if (
+      data.doctor.clinicLatitude != null &&
+      data.doctor.clinicLongitude != null
+    ) {
+      setClinicPosition({
+        lat: Number(data.doctor.clinicLatitude),
+        lng: Number(data.doctor.clinicLongitude),
+      });
+    } else {
+      setClinicPosition(null);
+    }
+
     setProfileImagePosition(
       data.doctor.profileImagePosition ?? 50
     );
@@ -527,6 +639,12 @@ useEffect(() => {
 
       location:
         data.doctor.location || "",
+
+      clinicName:
+        data.doctor.clinicName || "",
+
+      clinicAddress:
+        data.doctor.clinicAddress || "",
 
       bio:
         data.doctor.bio || "",
@@ -611,20 +729,40 @@ useEffect(() => {
       ? [doctor.specialty]
       : [];
 
+      const savedClinicLatitude =
+      doctor.clinicLatitude != null
+        ? Number(doctor.clinicLatitude)
+        : null;
+
+      const savedClinicLongitude =
+        doctor.clinicLongitude != null
+          ? Number(doctor.clinicLongitude)
+          : null;
+
+      const currentClinicLatitude =
+        clinicPosition?.lat ?? null;
+
+      const currentClinicLongitude =
+        clinicPosition?.lng ?? null;
+
       const hasChanges =
-      profileImage !== null ||
-      profileImagePosition !==
-      (doctor.profileImagePosition ?? 50) ||
-
-
-      JSON.stringify(formData.specialties) !==
-        JSON.stringify(doctorSpecialties) ||
-      String(formData.experience) !==
-        String(doctor.experience ?? "") ||
-      formData.location !==
-        (doctor.location || "") ||
-      formData.bio !==
-        (doctor.bio || "");
+        profileImage !== null ||
+        profileImagePosition !==
+          (doctor.profileImagePosition ?? 50) ||
+        currentClinicLatitude !== savedClinicLatitude ||
+        currentClinicLongitude !== savedClinicLongitude ||
+        JSON.stringify(formData.specialties) !==
+          JSON.stringify(doctorSpecialties) ||
+        String(formData.experience) !==
+          String(doctor.experience ?? "") ||
+        formData.location !==
+          (doctor.location || "") ||
+        formData.clinicName !==
+          (doctor.clinicName || "") ||
+        formData.clinicAddress !==
+          (doctor.clinicAddress || "") ||
+        formData.bio !==
+          (doctor.bio || "");
 
   // =========================
   // JSX
@@ -1004,6 +1142,102 @@ useEffect(() => {
                   )
                 )}
               </select>
+            </div>
+
+            {/* CLINIC NAME */}
+
+            <div className="profile-field">
+              <label>Clinic name</label>
+
+              <input
+                type="text"
+                name="clinicName"
+                value={formData.clinicName}
+                onChange={handleChange}
+                disabled={!editing}
+                placeholder="For example: Medical Center Prishtina"
+              />
+            </div>
+
+            {/* CLINIC ADDRESS */}
+
+            <div className="profile-field profile-field-full">
+              <label>Clinic address</label>
+
+              <input
+                type="text"
+                name="clinicAddress"
+                value={formData.clinicAddress}
+                onChange={handleChange}
+                disabled={!editing}
+                placeholder="For example: Rr. B, Prishtina"
+              />
+
+              <small>
+                Enter the address where patients should arrive
+                for their appointments.
+              </small>
+            </div>
+
+            {/* CLINIC MAP */}
+
+            <div className="profile-field profile-field-full">
+              <label>Clinic location on map</label>
+
+              <small>
+                {editing
+                  ? "Click on the map to select the exact location of your clinic."
+                  : "Your clinic location."}
+              </small>
+
+              <div className="clinic-map-wrapper">
+                <MapContainer
+                  center={
+                    clinicPosition
+                      ? [
+                          clinicPosition.lat,
+                          clinicPosition.lng,
+                        ]
+                      : [42.6629, 21.1655]
+                  }
+                  zoom={clinicPosition ? 16 : 13}
+                  style={{
+                    height: "350px",
+                    width: "100%",
+                  }}
+
+                  dragging={editing}
+                  touchZoom={editing}
+                  doubleClickZoom={editing}
+                  scrollWheelZoom={editing}
+                  boxZoom={editing}
+                  keyboard={editing}
+                  zoomControl={editing}
+                >
+                  <TileLayer
+                    attribution='&copy; OpenStreetMap contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
+
+                  <ClinicLocationMarker
+                    position={clinicPosition}
+                    setPosition={setClinicPosition}
+                    editing={editing}
+                  />
+                </MapContainer>
+              </div>
+
+              {editing && !clinicPosition && (
+                <small>
+                  📍 Select the clinic location on the map.
+                </small>
+              )}
+
+              {clinicPosition && (
+                <small className="clinic-location-selected">
+                  ✓ Clinic location selected
+                </small>
+              )}
             </div>
 
             {/* APPOINTMENT DURATION */}

@@ -164,6 +164,18 @@ const createAppointment = async (req, res) => {
         date: appointment.date,
         time: appointment.time,
         bookingId: appointment._id,
+
+        clinicName:
+        doctorProfile.clinicName || "",
+
+        clinicAddress:
+          doctorProfile.clinicAddress || "",
+
+        clinicLatitude:
+          doctorProfile.clinicLatitude,
+
+        clinicLongitude:
+          doctorProfile.clinicLongitude,
       });
     } catch (emailError) {
       console.error(
