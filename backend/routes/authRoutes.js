@@ -6,6 +6,8 @@ const {
   registerUser,
   verifyEmail,
   loginUser,
+  verifyTwoFactorCode,
+  updateTwoFactorSettings,
   changePassword,
   getUserProfile,
   updateUserProfile,
@@ -37,6 +39,18 @@ router.get(
 router.post(
   "/login",
   loginUser
+);
+
+// VERIFY 2FA
+router.post(
+  "/verify-2fa",
+  verifyTwoFactorCode
+);
+// ENABLE / DISABLE 2FA
+router.patch(
+  "/two-factor",
+  protect,
+  updateTwoFactorSettings
 );
 
 

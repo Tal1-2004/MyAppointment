@@ -760,9 +760,140 @@ MyAppointment
     `,
   });
 };
+// ==============================
+// TWO-FACTOR AUTHENTICATION EMAIL
+// ==============================
+
+const sendTwoFactorCode = async ({
+  email,
+  name,
+  code,
+}) => {
+  await transporter.sendMail({
+    from:
+      `"MyAppointment" <${process.env.EMAIL_USER}>`,
+
+    to: email,
+
+    subject:
+      "Your security code - MyAppointment",
+
+    text: `
+Hi ${name},
+
+Your MyAppointment two-factor authentication code is:
+
+${code}
+
+This code will expire shortly.
+
+If you did not try to sign in, please ignore this email.
+
+MyAppointment
+    `,
+
+    html: `
+      <div style="
+        background:#f0fdf7;
+        padding:40px 20px;
+        font-family:Arial,sans-serif;
+        color:#263b3a;
+      ">
+        <div style="
+          max-width:600px;
+          margin:auto;
+          background:#ffffff;
+          border:1px solid #e1eee9;
+          border-radius:16px;
+          overflow:hidden;
+        ">
+
+          <div style="
+            background:#18a875;
+            padding:24px;
+            text-align:center;
+            color:#ffffff;
+          ">
+            <h1 style="
+              margin:0;
+              font-size:24px;
+            ">
+              MyAppointment
+            </h1>
+
+            <p style="
+              margin:8px 0 0;
+            ">
+              Two-Factor Authentication
+            </p>
+          </div>
+
+          <div style="
+            padding:32px;
+            text-align:center;
+          ">
+
+            <h2 style="
+              color:#16332b;
+              margin:0 0 10px;
+            ">
+              Your security code
+            </h2>
+
+            <p style="
+              color:#64748b;
+              line-height:1.6;
+            ">
+              Hi ${name}, use the code below
+              to complete your sign in.
+            </p>
+
+            <div style="
+              margin:25px auto;
+              padding:18px;
+              max-width:260px;
+              background:#ecfdf5;
+              border:1px solid #b7ead5;
+              border-radius:12px;
+              color:#16332b;
+              font-size:32px;
+              font-weight:bold;
+              letter-spacing:8px;
+            ">
+              ${code}
+            </div>
+
+            <p style="
+              color:#94a3b8;
+              font-size:13px;
+              line-height:1.6;
+            ">
+              This code will expire shortly.
+              If you did not try to sign in,
+              please ignore this email.
+            </p>
+
+          </div>
+
+          <div style="
+            padding:18px;
+            background:#f8faf9;
+            color:#94a3b8;
+            text-align:center;
+            font-size:12px;
+          ">
+            MyAppointment • Account Security
+          </div>
+
+        </div>
+      </div>
+    `,
+  });
+};
 
 module.exports = {
   sendVerificationEmail,
+  sendTwoFactorCode,
   sendAppointmentConfirmation,
   sendAppointmentCompletedEmail,
 };

@@ -32,6 +32,30 @@ function PatientSettings() {
   ] = useState(true);
 
   // =========================
+  // 2FA STATE
+  // =========================
+
+  const [
+    twoFactorEnabled,
+    setTwoFactorEnabled,
+  ] = useState(false);
+
+  const [
+    twoFactorLoading,
+    setTwoFactorLoading,
+  ] = useState(false);
+
+  const [
+    twoFactorMessage,
+    setTwoFactorMessage,
+  ] = useState("");
+
+  const [
+    twoFactorMessageType,
+    setTwoFactorMessageType,
+  ] = useState("");
+
+  // =========================
   // CHANGE PASSWORD STATE
   // =========================
 
@@ -78,6 +102,51 @@ function PatientSettings() {
     showConfirmPassword,
     setShowConfirmPassword,
   ] = useState(false);
+
+  // =========================
+  // LOAD 2FA STATUS
+  // =========================
+
+  useEffect(() => {
+    const loadTwoFactorStatus =
+      async () => {
+        if (!token) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/auth/profile",
+            {
+              headers: {
+                Authorization:
+                  `Bearer ${token}`,
+              },
+            }
+          );
+
+          const data =
+            await response.json();
+
+          if (!response.ok) {
+            return;
+          }
+
+          setTwoFactorEnabled(
+            Boolean(
+              data.user?.twoFactorEnabled
+            )
+          );
+        } catch (error) {
+          console.error(
+            "Load 2FA status error:",
+            error
+          );
+        }
+      };
+
+    loadTwoFactorStatus();
+  }, [token]);
 
   // =========================
   // THEME
@@ -148,7 +217,7 @@ function PatientSettings() {
   };
 
   // =========================
-  // SUBMIT CHANGE PASSWORD
+  // CHANGE PASSWORD
   // =========================
 
   const handleChangePassword = async (
@@ -180,7 +249,7 @@ function PatientSettings() {
       );
 
       setPasswordMessageType("error");
-turn;
+      return;
     }
 
     if (
@@ -238,7 +307,8 @@ turn;
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok) {
         setPasswordMessage(
@@ -246,7 +316,9 @@ turn;
             "Could not change password."
         );
 
-        setPasswordMessageType("error");
+        setPasswordMessageType(
+          "error"
+        );
         return;
       }
 
@@ -255,7 +327,9 @@ turn;
           "Password changed successfully."
       );
 
-      setPasswordMessageType("success");
+      setPasswordMessageType(
+        "success"
+      );
 
       setPasswordForm({
         currentPassword: "",
@@ -276,11 +350,96 @@ turn;
         "Cannot connect to the server."
       );
 
-      setPasswordMessageType("error");
+      setPasswordMessageType(
+        "error"
+      );
     } finally {
       setChangingPassword(false);
     }
   };
+
+  // =========================
+  // ENABLE / DISABLE 2FA
+  // =========================
+
+  const handleTwoFactorToggle =
+    async () => {
+      if (!token) {
+        window.location.href =
+          "/login";
+        return;
+      }
+
+      try {
+        setTwoFactorLoading(true);
+        setTwoFactorMessage("");
+        setTwoFactorMessageType("");
+
+        const newStatus =
+          !twoFactorEnabled;
+
+        const response = await fetch(
+          "http://localhost:5000/api/auth/two-factor",
+          {
+            method: "PATCH",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              Authorization:
+                `Bearer ${token}`,
+            },
+
+            body: JSON.stringify({
+              enabled: newStatus,
+            }),
+          }
+        );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          setTwoFactorMessage(
+            data.message ||
+              "Could not update two-factor authentication."
+          );
+
+          setTwoFactorMessageType(
+            "error"
+          );
+          return;
+        }
+
+        setTwoFactorEnabled(
+          data.twoFactorEnabled
+        );
+
+        setTwoFactorMessage(
+          data.message
+        );
+
+        setTwoFactorMessageType(
+          "success"
+        );
+      } catch (error) {
+        console.error(
+          "Update 2FA error:",
+          error
+        );
+
+        setTwoFactorMessage(
+          "Cannot connect to the server."
+        );
+
+        setTwoFactorMessageType(
+          "error"
+        );
+      } finally {
+        setTwoFactorLoading(false);
+      }
+    };
 
   // =========================
   // LOGOUT
@@ -374,10 +533,12 @@ turn;
             <h2>Security</h2>
 
             <p>
-              Manage the security of your
+              Manage the security
               MyAppointment account.
             </p>
           </div>
+
+          {/* CHANGE PASSWORD */}
 
           <div className="settings-option">
             <div className="settings-option-icon">
@@ -402,7 +563,9 @@ turn;
                 if (changePasswordOpen) {
                   closePasswordForm();
                 } else {
-                  setChangePasswordOpen(true);
+                  setChangePasswordOpen(
+                    true
+                  );
                 }
               }}
             >
@@ -507,7 +670,7 @@ turn;
                       }
                       placeholder="Enter new password"
                       autoComplete="new-password"
-                      minLength="6"
+                      minLength={6}
                       required
                     />
 
@@ -560,7 +723,7 @@ turn;
                       }
                       placeholder="Confirm new password"
                       autoComplete="new-password"
-                      minLength="6"
+                      minLength={6}
                       required
                     />
 
@@ -619,6 +782,56 @@ turn;
               </div>
             </form>
           )}
+
+          {/* TWO-FACTOR AUTHENTICATION */}
+
+          <div className="settings-option">
+            <div className="settings-option-icon">
+              🛡️
+            </div>
+
+            <div className="settings-option-content">
+              <strong>
+                Two-Factor Authentication
+              </strong>
+
+              <p>
+                {twoFactorEnabled
+                  ? "Two-factor authentication is enabled for your account."
+                  : "Add an extra layer of security to your account."}
+              </p>
+
+              {twoFactorMessage && (
+                <div
+                  className={`change-password-message ${twoFactorMessageType}`}
+                >
+                  {twoFactorMessage}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={
+                twoFactorEnabled
+                  ? "settings-toggle active"
+                  : "settings-toggle"
+              }
+              onClick={
+                handleTwoFactorToggle
+              }
+              disabled={
+                twoFactorLoading
+              }
+              aria-label={
+                twoFactorEnabled
+                  ? "Disable two-factor authentication"
+                  : "Enable two-factor authentication"
+              }
+            >
+              <span />
+            </button>
+          </div>
         </section>
 
         {/* PREFERENCES */}

@@ -4,8 +4,9 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
 const {
-    sendVerificationEmail,
-  } = require("../services/emailService");
+  sendVerificationEmail,
+  sendTwoFactorCode,
+} = require("../services/emailService");
 
 
     const registerUser = async (req, res) => {
@@ -149,68 +150,300 @@ const {
   };
 
   const loginUser = async (req, res) => {
-    try {
-      const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-      const user = await User.findOne({ email });
-      console.log("LOGIN EMAIL:", email);
-      console.log("USER FOUND:", user ? user.email : "NO USER");
+    const user = await User.findOne({ email });
 
-      if (!user) {
-        return res.status(400).json({
-          message: "Invalid email or password",
+    if (!user) {
+      return res.status(400).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passwordMatch) {
+      return res.status(400).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    // Email duhet të jetë verified
+    // Admin-in ekzistues nuk po e bllokojmë
+    if (
+      user.role !== "admin" &&
+      !user.isEmailVerified
+    ) {
+      return res.status(403).json({
+        message:
+          "Please verify your email before logging in.",
+      });
+    }
+
+    // ==============================
+    // 2FA ENABLED
+    // ==============================
+
+    console.log("LOGIN USER ID:", user._id.toString());
+    console.log("LOGIN EMAIL:", user.email);
+    console.log("2FA STATUS:", user.twoFactorEnabled);
+
+    if (user.twoFactorEnabled) {
+      const twoFactorCode = Math.floor(
+        100000 + Math.random() * 900000
+      ).toString();
+
+      user.twoFactorCode = twoFactorCode;
+
+      // Kodi vlen 10 minuta
+      user.twoFactorExpires = new Date(
+        Date.now() + 10 * 60 * 1000
+      );
+
+      await user.save();
+
+      try {
+        await sendTwoFactorCode({
+          email: user.email,
+          name: user.name,
+          code: twoFactorCode,
+        });
+      } catch (emailError) {
+        console.error(
+          "2FA email error:",
+          emailError
+        );
+
+        user.twoFactorCode = null;
+        user.twoFactorExpires = null;
+
+        await user.save();
+
+        return res.status(500).json({
+          message:
+            "Could not send the security code. Please try again.",
         });
       }
 
-      const passwordMatch = await bcrypt.compare(password, user.password);
-      console.log("PASSWORD MATCH:", passwordMatch);
-
-
-      if (!passwordMatch) {
-        return res.status(400).json({
-          message: "Invalid email or password",
-        });
-        }
-
-        // Mos lejo login pa email verification
-        if (
-          user.role !== "admin" &&
-          !user.isEmailVerified
-        ) {
-          return res.status(403).json({
-            message:
-              "Please verify your email before logging in.",
-          });
-        }
-
-      const token = jwt.sign(
-        {
-          id: user._id,
-          role: user.role,
-        },
-        process.env.JWT_SECRET,
-        {
-          expiresIn: "1d",
-        }
-      );
-
-      res.status(200).json({
-        message: "Login successful",
-        token,
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        },
-      });
-    } catch (error) {
-      res.status(500).json({
-        message: "Server error",
-        error: error.message,
+      return res.status(200).json({
+        message:
+          "A security code has been sent to your email.",
+        requiresTwoFactor: true,
+        userId: user._id,
       });
     }
-  };
+
+    // ==============================
+    // NORMAL LOGIN
+    // ==============================
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      }
+    );
+
+    return res.status(200).json({
+      message: "Login successful",
+      token,
+      requiresTwoFactor: false,
+
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+// ==============================
+// VERIFY TWO-FACTOR CODE
+// ==============================
+
+const verifyTwoFactorCode = async (req, res) => {
+  try {
+    const { userId, code } = req.body;
+
+    if (!userId || !code) {
+      return res.status(400).json({
+        message:
+          "User ID and security code are required.",
+      });
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found.",
+      });
+    }
+
+    if (!user.twoFactorEnabled) {
+      return res.status(400).json({
+        message:
+          "Two-factor authentication is not enabled.",
+      });
+    }
+
+    if (
+      !user.twoFactorCode ||
+      !user.twoFactorExpires
+    ) {
+      return res.status(400).json({
+        message:
+          "No active security code found. Please log in again.",
+      });
+    }
+
+    if (
+      user.twoFactorExpires.getTime() <
+      Date.now()
+    ) {
+      user.twoFactorCode = null;
+      user.twoFactorExpires = null;
+
+      await user.save();
+
+      return res.status(400).json({
+        message:
+          "Security code has expired. Please log in again.",
+      });
+    }
+
+    if (user.twoFactorCode !== String(code)) {
+      return res.status(400).json({
+        message: "Invalid security code.",
+      });
+    }
+
+    // Kodi është përdorur, pastroje
+    user.twoFactorCode = null;
+    user.twoFactorExpires = null;
+
+    await user.save();
+
+    // Vetëm tash krijo JWT
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      }
+    );
+
+    return res.status(200).json({
+      message: "Login successful",
+      token,
+
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error(
+      "Verify 2FA error:",
+      error
+    );
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+
+// ==============================
+// ENABLE / DISABLE 2FA
+// ==============================
+
+const updateTwoFactorSettings = async (
+  req,
+  res
+) => {
+  try {
+    const { enabled } = req.body;
+
+    if (typeof enabled !== "boolean") {
+      return res.status(400).json({
+        message:
+          "The enabled value must be true or false.",
+      });
+    }
+
+    const user = await User.findById(
+      req.user._id
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found.",
+      });
+    }
+
+    if (
+      enabled &&
+      user.role !== "admin" &&
+      !user.isEmailVerified
+    ) {
+      return res.status(400).json({
+        message:
+          "Please verify your email before enabling two-factor authentication.",
+      });
+    }
+
+    user.twoFactorEnabled = enabled;
+
+    // Pastro kodet e vjetra sa herë
+    // ndryshohet statusi i 2FA
+    user.twoFactorCode = null;
+    user.twoFactorExpires = null;
+
+    await user.save();
+
+    return res.status(200).json({
+      message: enabled
+        ? "Two-factor authentication enabled successfully."
+        : "Two-factor authentication disabled successfully.",
+
+      twoFactorEnabled:
+        user.twoFactorEnabled,
+    });
+  } catch (error) {
+    console.error(
+      "Update 2FA settings error:",
+      error
+    );
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
 
     const changePassword = async (req, res) => {
     try {
@@ -405,10 +638,12 @@ const updateUserProfile = async (req, res) => {
   }
 };
 
-  module.exports = {
+ module.exports = {
   registerUser,
   verifyEmail,
   loginUser,
+  verifyTwoFactorCode,
+  updateTwoFactorSettings,
   changePassword,
   getUserProfile,
   updateUserProfile,

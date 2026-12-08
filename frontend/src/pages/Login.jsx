@@ -44,6 +44,26 @@ function Login() {
         return;
       }
 
+      // ==============================
+      // TWO-FACTOR AUTHENTICATION
+      // ==============================
+
+      if (data.requiresTwoFactor) {
+        sessionStorage.setItem(
+          "twoFactorUserId",
+          data.userId
+        );
+
+        sessionStorage.setItem(
+          "twoFactorRememberMe",
+          rememberMe ? "true" : "false"
+        );
+
+        window.location.href = "/verify-2fa";
+        return;
+      }
+
+
       if (rememberMe) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));

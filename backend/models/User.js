@@ -62,6 +62,21 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    twoFactorCode: {
+      type: String,
+      default: null,
+    },
+
+    twoFactorExpires: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

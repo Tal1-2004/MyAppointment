@@ -23,6 +23,8 @@ import PatientSettings from "./pages/PatientSettings";
 import Reviews from "./pages/Reviews";
 import PublicDoctorProfile from "./pages/PublicDoctorProfile";
 import VerifyEmail from "./pages/VerifyEmail";
+import VerifyTwoFactor from "./pages/VerifyTwoFactor";
+
 
 function App() {
   return (
@@ -38,6 +40,11 @@ function App() {
       />
 
       <Route path="/login" element={<Login />} />
+      <Route
+        path="/verify-2fa"
+        element={<VerifyTwoFactor />}
+      />
+
       <Route path="/register" element={<Register />} />
       <Route
         path="/verify-email"
