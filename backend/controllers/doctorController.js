@@ -2,6 +2,9 @@ const User = require("../models/User");
 const Doctor = require("../models/Doctor");
 const bcrypt = require("bcryptjs");
 const Review = require("../models/Review");
+const Appointment = require(
+  "../models/Appointment"
+);
 
   const registerDoctor = async (req, res) => {
     try {
@@ -229,54 +232,232 @@ const Review = require("../models/Review");
   }
 };
 
-    const updateDoctorAvailability = async (req, res) => {
-    try {
-      const {
-        userId,
-        availability,
-        appointmentDuration,
-      } = req.body;
+    const updateDoctorAvailability = async (
+  req,
+  res
+) => {
+  try {
+    const {
+      userId,
+      availability,
+      appointmentDuration,
+    } = req.body;
 
-      if (!userId || !availability) {
-        return res.status(400).json({
-          message: "User ID and availability are required",
-        });
-      }
-
-      const doctor = await Doctor.findOne({
-        user: userId,
-      });
-
-      if (!doctor) {
-        return res.status(404).json({
-          message: "Doctor profile not found",
-        });
-      }
-
-      doctor.availability = availability;
-      doctor.appointmentDuration =
-        appointmentDuration;
-
-      await doctor.save();
-
-      return res.status(200).json({
-        message: "Availability updated successfully",
-        availability: doctor.availability,
-        appointmentDuration:
-          doctor.appointmentDuration,
-      });
-    } catch (error) {
-      console.error(
-        "Update doctor availability error:",
-        error
-      );
-
-      return res.status(500).json({
-        message: "Server error",
-        error: error.message,
+    if (!userId || !availability) {
+      return res.status(400).json({
+        message:
+          "User ID and availability are required",
       });
     }
-  };
+
+    const duration = Number(
+      appointmentDuration
+    );
+
+    const allowedDurations = [
+      15,
+      30,
+      45,
+      60,
+    ];
+
+    if (
+      !allowedDurations.includes(duration)
+    ) {
+      return res.status(400).json({
+        message:
+          "Appointment duration must be 15, 30, 45 or 60 minutes.",
+      });
+    }
+
+    const doctor = await Doctor.findOne({
+      user: userId,
+    });
+
+    if (!doctor) {
+      return res.status(404).json({
+        message:
+          "Doctor profile not found",
+      });
+    }
+
+    // ==============================
+    // TIME HELPERS
+    // ==============================
+
+    const convertTimeToMinutes = (
+      time
+    ) => {
+      const [hours, minutes] =
+        time.split(":").map(Number);
+
+      return hours * 60 + minutes;
+    };
+
+    const dayNames = [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+    ];
+
+    // ==============================
+    // GET ACTIVE FUTURE APPOINTMENTS
+    // ==============================
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    const activeAppointments =
+      await Appointment.find({
+        doctor: doctor._id,
+
+        date: {
+          $gte: today,
+        },
+
+        status: {
+          $in: [
+            "upcoming",
+            "delayed",
+          ],
+        },
+      })
+        .select(
+          "date time status doctorName"
+        )
+        .sort({
+          date: 1,
+          time: 1,
+        });
+
+    // ==============================
+    // PROTECT EXISTING APPOINTMENTS
+    // ==============================
+
+    for (
+      const appointment
+      of activeAppointments
+    ) {
+      const appointmentDate =
+        new Date(appointment.date);
+
+      const dayName =
+        dayNames[
+          appointmentDate.getUTCDay()
+        ];
+
+      const newDayAvailability =
+        availability[dayName];
+
+      const formattedDate =
+        appointmentDate.toLocaleDateString(
+          "en-GB",
+          {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            timeZone: "UTC",
+          }
+        );
+
+      // Dita e appointment-it
+      // nuk mund të çaktivizohet
+      if (
+        !newDayAvailability ||
+        !newDayAvailability.enabled
+      ) {
+        return res.status(409).json({
+          message:
+            `Availability cannot be updated because you have an active appointment on ${formattedDate} at ${appointment.time}. Keep ${dayName} enabled or manage that appointment first.`,
+        });
+      }
+
+      const appointmentStart =
+        convertTimeToMinutes(
+          appointment.time
+        );
+
+      const appointmentEnd =
+        appointmentStart + duration;
+
+      const periods =
+        newDayAvailability.periods || [];
+
+      const appointmentFits =
+        periods.some((period) => {
+          if (
+            !period.startTime ||
+            !period.endTime
+          ) {
+            return false;
+          }
+
+          const periodStart =
+            convertTimeToMinutes(
+              period.startTime
+            );
+
+          const periodEnd =
+            convertTimeToMinutes(
+              period.endTime
+            );
+
+          return (
+            appointmentStart >=
+              periodStart &&
+            appointmentEnd <= periodEnd
+          );
+        });
+
+      if (!appointmentFits) {
+        return res.status(409).json({
+          message:
+            `Availability cannot be updated because the appointment on ${formattedDate} at ${appointment.time} would fall outside the new working hours or appointment duration. Keep that time covered or manage the appointment first.`,
+        });
+      }
+    }
+
+    // ==============================
+    // SAVE SAFE CHANGES
+    // ==============================
+
+    doctor.availability =
+      availability;
+
+    doctor.appointmentDuration =
+      duration;
+
+    await doctor.save();
+
+    return res.status(200).json({
+      message:
+        activeAppointments.length > 0
+          ? "Availability updated successfully. Existing appointments remain protected."
+          : "Availability updated successfully.",
+
+      availability:
+        doctor.availability,
+
+      appointmentDuration:
+        doctor.appointmentDuration,
+    });
+  } catch (error) {
+    console.error(
+      "Update doctor availability error:",
+      error
+    );
+
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
 
     const getDoctorProfile = async (req, res) => {
       try {
