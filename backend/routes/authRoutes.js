@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
   registerUser,
+  verifyEmail,
   loginUser,
   changePassword,
   getUserProfile,
@@ -23,6 +24,12 @@ const upload = require(
 router.post(
   "/register",
   registerUser
+);
+
+// VERIFY EMAIL
+router.get(
+  "/verify-email",
+  verifyEmail
 );
 
 

@@ -1,48 +1,153 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+
+const {
+    sendVerificationEmail,
+  } = require("../services/emailService");
 
 
-const registerUser = async (req, res) => {
-  try {
-    const { name, email, password, role } = req.body;
+    const registerUser = async (req, res) => {
+    try {
+      const { name, email, password, role } = req.body;
 
-    // Kontrollo nëse ekziston user me këtë email
-    const existingUser = await User.findOne({ email });
+      // Kontrollo nëse ekziston user me këtë email
+      const existingUser = await User.findOne({
+        email,
+      });
 
-    if (existingUser) {
-      return res.status(400).json({
-        message: "User already exists",
+      if (existingUser) {
+        return res.status(400).json({
+          message: "User already exists",
+        });
+      }
+
+      // Hash password-in
+      const hashedPassword = await bcrypt.hash(
+        password,
+        10
+      );
+
+      // Krijo verification token
+      const verificationToken =
+        crypto.randomBytes(32).toString("hex");
+
+      // Token-i skadon pas 1 ore
+      const verificationExpires =
+        new Date(Date.now() + 60 * 60 * 1000);
+
+      // Krijo user-in
+      const user = await User.create({
+        name,
+        email,
+        password: hashedPassword,
+        role,
+        isEmailVerified: false,
+        emailVerificationToken:
+          verificationToken,
+        emailVerificationExpires:
+          verificationExpires,
+      });
+
+      // Dërgo verification email
+      try {
+        await sendVerificationEmail({
+          email: user.email,
+          name: user.name,
+          verificationToken,
+        });
+      } catch (emailError) {
+        console.error(
+          "Verification email error:",
+          emailError
+        );
+
+        await User.findByIdAndDelete(user._id);
+
+        return res.status(500).json({
+          message:
+            "Could not send verification email. Please try registering again.",
+        });
+      }
+
+      return res.status(201).json({
+        message:
+          "Registration successful. Please check your email to verify your account.",
+
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          isEmailVerified:
+            user.isEmailVerified,
+        },
+      });
+    } catch (error) {
+      console.error(
+        "Register user error:",
+        error
+      );
+
+      return res.status(500).json({
+        message: "Server error",
+        error: error.message,
       });
     }
+  };
 
-    // Hash password-in para se të ruhet në MongoDB
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // ==============================
+  // VERIFY EMAIL
+  // ==============================
 
-    // Krijo user-in
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-      role,
-    });
+  const verifyEmail = async (req, res) => {
+    try {
+      const { token } = req.query;
 
-    res.status(201).json({
-      message: "User registered successfully",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-      error: error.message,
-    });
-  }
-};
+      if (!token) {
+        return res.status(400).json({
+          message: "Verification token is required",
+        });
+      }
+
+      const user = await User.findOne({
+        emailVerificationToken: token,
+        emailVerificationExpires: {
+          $gt: new Date(),
+        },
+      });
+
+      if (!user) {
+        return res.status(400).json({
+          message:
+            "Verification link is invalid or has expired.",
+        });
+      }
+
+      user.isEmailVerified = true;
+      user.emailVerificationToken = null;
+      user.emailVerificationExpires = null;
+
+      await user.save();
+
+      return res.status(200).json({
+        message:
+          "Email verified successfully. You can now log in.",
+      });
+    } catch (error) {
+      console.error(
+        "Verify email error:",
+        error
+      );
+
+      return res.status(500).json({
+        message: "Server error",
+        error: error.message,
+      });
+    }
+  };
+
   const loginUser = async (req, res) => {
     try {
       const { email, password } = req.body;
@@ -65,7 +170,18 @@ const registerUser = async (req, res) => {
         return res.status(400).json({
           message: "Invalid email or password",
         });
-      }
+        }
+
+        // Mos lejo login pa email verification
+        if (
+          user.role !== "admin" &&
+          !user.isEmailVerified
+        ) {
+          return res.status(403).json({
+            message:
+              "Please verify your email before logging in.",
+          });
+        }
 
       const token = jwt.sign(
         {
@@ -291,6 +407,7 @@ const updateUserProfile = async (req, res) => {
 
   module.exports = {
   registerUser,
+  verifyEmail,
   loginUser,
   changePassword,
   getUserProfile,

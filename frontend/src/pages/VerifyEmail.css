@@ -1,0 +1,85 @@
+.verify-email-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f0fdf7;
+}
+
+.verify-email-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 42px 32px;
+  background: #ffffff;
+  border: 1px solid #e1eee9;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(24, 168, 117, 0.08);
+}
+
+.verify-email-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.verify-email-icon.verifying {
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 18px;
+}
+
+.verify-email-icon.success {
+  background: #ecfdf5;
+  color: #18a875;
+}
+
+.verify-email-icon.error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.verify-email-card h1 {
+  margin: 0 0 12px;
+  color: #16332b;
+  font-size: 28px;
+}
+
+.verify-email-card p {
+  margin: 0 auto 25px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.verify-email-button {
+  display: inline-block;
+  padding: 13px 24px;
+  background: #18a875;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.verify-email-button:hover {
+  background: #148d63;
+  transform: translateY(-1px);
+}
+
+.verify-email-link {
+  color: #18a875;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.verify-email-link:hover {
+  text-decoration: underline;
+}

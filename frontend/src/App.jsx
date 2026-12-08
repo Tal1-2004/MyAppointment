@@ -22,6 +22,7 @@ import PatientDashboard from "./pages/PatientDashboard";
 import PatientSettings from "./pages/PatientSettings";
 import Reviews from "./pages/Reviews";
 import PublicDoctorProfile from "./pages/PublicDoctorProfile";
+import VerifyEmail from "./pages/VerifyEmail";
 
 function App() {
   return (
@@ -38,6 +39,10 @@ function App() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route
+        path="/verify-email"
+        element={<VerifyEmail />}
+      />
       <Route path="/book-appointment" element={<BookAppointment />} />
       <Route
         path="/doctors"

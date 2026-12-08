@@ -8,6 +8,157 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+  // ==============================
+  // EMAIL VERIFICATION
+  // ==============================
+
+  const sendVerificationEmail = async ({
+    email,
+    name,
+    verificationToken,
+  }) => {
+    const verificationUrl =
+      `http://localhost:5173/verify-email?token=${verificationToken}`;
+
+    const info = await transporter.sendMail({
+      from: `"MyAppointment" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "Verify your email - MyAppointment",
+
+      text: `
+  Hi ${name},
+
+  Thank you for registering with MyAppointment.
+
+  Please verify your email address using the link below:
+
+  ${verificationUrl}
+
+  This verification link expires in 1 hour.
+
+  If you did not create this account, you can ignore this email.
+
+  MyAppointment
+      `,
+
+      html: `
+        <div style="
+          background:#f0fdf7;
+          padding:40px 20px;
+          font-family:Arial,sans-serif;
+          color:#263b3a;
+        ">
+          <div style="
+            max-width:600px;
+            margin:auto;
+            background:#ffffff;
+            border:1px solid #e1eee9;
+            border-radius:16px;
+            overflow:hidden;
+          ">
+            <div style="
+              background:#18a875;
+              padding:24px;
+              text-align:center;
+              color:#ffffff;
+            ">
+              <h1 style="
+                margin:0;
+                font-size:24px;
+              ">
+                MyAppointment
+              </h1>
+
+              <p style="
+                margin:8px 0 0;
+              ">
+                Email Verification
+              </p>
+            </div>
+
+            <div style="
+              padding:32px;
+              text-align:center;
+            ">
+              <div style="
+                width:56px;
+                height:56px;
+                margin:auto;
+                background:#ecfdf5;
+                color:#18a875;
+                border-radius:50%;
+                line-height:56px;
+                font-size:26px;
+                font-weight:bold;
+              ">
+                ✓
+              </div>
+
+              <h2 style="
+                color:#16332b;
+                margin:18px 0 10px;
+              ">
+                Verify your email address
+              </h2>
+
+              <p style="
+                color:#64748b;
+                line-height:1.6;
+                margin-bottom:24px;
+              ">
+                Hi ${name}, thank you for registering with
+                MyAppointment. Please verify your email address
+                before signing in.
+              </p>
+
+              <a
+                href="${verificationUrl}"
+                style="
+                  display:inline-block;
+                  padding:13px 24px;
+                  background:#18a875;
+                  color:#ffffff;
+                  text-decoration:none;
+                  border-radius:9px;
+                  font-weight:bold;
+                  font-size:14px;
+                "
+              >
+                Verify Email
+              </a>
+
+              <p style="
+                color:#94a3b8;
+                font-size:13px;
+                line-height:1.6;
+                margin-top:24px;
+              ">
+                This verification link expires in 1 hour.
+                If you did not create this account, you can
+                ignore this email.
+              </p>
+            </div>
+
+            <div style="
+              padding:18px;
+              background:#f8faf9;
+              color:#94a3b8;
+              text-align:center;
+              font-size:12px;
+            ">
+              MyAppointment • Email verification
+            </div>
+          </div>
+        </div>
+      `,
+    });
+    console.log("Verification email result:", {
+    accepted: info.accepted,
+    rejected: info.rejected,
+    messageId: info.messageId,
+  });
+  };
+
 // ==============================
 // APPOINTMENT CONFIRMATION EMAIL
 // ==============================
@@ -611,6 +762,7 @@ MyAppointment
 };
 
 module.exports = {
+  sendVerificationEmail,
   sendAppointmentConfirmation,
   sendAppointmentCompletedEmail,
 };
