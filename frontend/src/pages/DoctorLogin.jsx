@@ -2,21 +2,35 @@ import { useState } from "react";
 import "./DoctorLogin.css";
 
 function DoctorLogin() {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] =
+    useState({
+      email: "",
+      password: "",
+    });
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [
+    showPassword,
+    setShowPassword,
+  ] = useState(false);
+
+  const [
+    rememberMe,
+    setRememberMe,
+  ] = useState(false);
+
+  const [message, setMessage] =
+    useState("");
+
+  const [loading, setLoading] =
+    useState(false);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+
+    setMessage("");
   };
 
   const handleSubmit = async (e) => {
@@ -30,9 +44,12 @@ function DoctorLogin() {
         "http://localhost:5000/api/auth/login",
         {
           method: "POST",
+
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type":
+              "application/json",
           },
+
           body: JSON.stringify({
             email: formData.email,
             password: formData.password,
@@ -40,48 +57,105 @@ function DoctorLogin() {
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok) {
         setMessage(
-          data.message || "Invalid email or password."
+          data.message ||
+            "Invalid email or password."
         );
+
         return;
       }
 
-      // Ky login lejon VETËM doktorët
+      // =========================
+      // TWO-FACTOR AUTHENTICATION
+      // =========================
+
+      if (data.requiresTwoFactor) {
+        sessionStorage.setItem(
+          "twoFactorUserId",
+          data.userId
+        );
+
+        sessionStorage.setItem(
+          "twoFactorRememberMe",
+          rememberMe ? "true" : "false"
+        );
+
+        sessionStorage.setItem(
+          "twoFactorLoginType",
+          "doctor"
+        );
+
+        window.location.href =
+          "/verify-2fa";
+
+        return;
+      }
+
+      // =========================
+      // DOCTOR ONLY
+      // =========================
+
       if (data.user?.role !== "doctor") {
         setMessage(
           "This login is for doctors only."
         );
+
         return;
       }
 
-      // Ruaj login vetëm pasi e kemi konfirmuar
-      // që account-i është doctor
+      // =========================
+      // SAVE LOGIN
+      // =========================
+
       if (rememberMe) {
-        localStorage.setItem("token", data.token);
+        localStorage.setItem(
+          "token",
+          data.token
+        );
+
         localStorage.setItem(
           "user",
           JSON.stringify(data.user)
         );
 
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
+        sessionStorage.removeItem(
+          "token"
+        );
+
+        sessionStorage.removeItem(
+          "user"
+        );
       } else {
-        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem(
+          "token",
+          data.token
+        );
+
         sessionStorage.setItem(
           "user",
           JSON.stringify(data.user)
         );
 
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        localStorage.removeItem(
+          "token"
+        );
+
+        localStorage.removeItem(
+          "user"
+        );
       }
 
-      window.location.href = "/doctor-dashboard";
+      window.location.href =
+        "/doctor-dashboard";
     } catch (error) {
-      console.error("Doctor login error:", error);
+      console.error(
+        "Doctor login error:",
+        error
+      );
 
       setMessage(
         "Cannot connect to the server."
@@ -105,13 +179,16 @@ function DoctorLogin() {
         </div>
 
         <div className="doctor-login-heading">
-          <span>Healthcare Professionals</span>
+          <span>
+            Healthcare Professionals
+          </span>
 
           <h1>Doctor Login</h1>
 
           <p>
-            Sign in to access your doctor dashboard
-            and manage your appointments.
+            Sign in to access your doctor
+            dashboard and manage your
+            appointments.
           </p>
         </div>
 
@@ -120,11 +197,14 @@ function DoctorLogin() {
           onSubmit={handleSubmit}
         >
           <div className="doctor-login-group">
-            <label>Email address</label>
+            <label>
+              Email address
+            </label>
 
             <input
               type="email"
               name="email"
+              autoComplete="email"
               placeholder="doctor@example.com"
               value={formData.email}
               onChange={handleChange}
@@ -133,14 +213,23 @@ function DoctorLogin() {
           </div>
 
           <div className="doctor-login-group">
-            <label>Password</label>
+            <label>
+              Password
+            </label>
 
             <div className="doctor-password-wrapper">
               <input
-                type={showPassword ? "text" : "password"}
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
                 name="password"
+                autoComplete="current-password"
                 placeholder="Enter your password"
-                value={formData.password}
+                value={
+                  formData.password
+                }
                 onChange={handleChange}
                 required
               />
@@ -149,10 +238,20 @@ function DoctorLogin() {
                 type="button"
                 className="doctor-password-toggle"
                 onClick={() =>
-                  setShowPassword(!showPassword)
+                  setShowPassword(
+                    (current) =>
+                      !current
+                  )
+                }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
                 }
               >
-                {showPassword ? "🙈" : "👁"}
+                {showPassword
+                  ? "🙈"
+                  : "👁"}
               </button>
             </div>
           </div>
@@ -162,7 +261,9 @@ function DoctorLogin() {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) =>
-                setRememberMe(e.target.checked)
+                setRememberMe(
+                  e.target.checked
+                )
               }
             />
 
@@ -180,15 +281,19 @@ function DoctorLogin() {
             className="doctor-login-submit"
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Doctor Login"}
+            {loading
+              ? "Signing in..."
+              : "Doctor Login"}
           </button>
         </form>
 
         <div className="doctor-login-footer">
           <p>
             Don't have a doctor account?
+
             <a href="/doctor-register">
-              {" "}Apply as a Doctor
+              {" "}
+              Apply as a Doctor
             </a>
           </p>
 

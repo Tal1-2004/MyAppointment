@@ -653,3 +653,125 @@
     width: 100%;
   }
 }
+/* =========================
+   PASSWORD VISIBILITY
+========================= */
+
+.doctor-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.doctor-password-wrapper input {
+  padding-right: 48px;
+}
+
+.doctor-password-wrapper button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  font-size: 17px;
+
+  cursor: pointer;
+
+  transform: translateY(-50%);
+}
+
+/* =========================
+   TWO-FACTOR AUTHENTICATION
+========================= */
+
+.doctor-2fa-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-top: 28px;
+  padding-top: 25px;
+
+  border-top: 1px solid #e1e9e6;
+}
+
+.doctor-2fa-info {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+}
+
+.doctor-2fa-info strong {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #263530;
+
+  font-size: 14px;
+}
+
+.doctor-2fa-info p {
+  margin: 0;
+
+  color: #84908c;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.doctor-2fa-message {
+  margin-top: 18px;
+  margin-bottom: 0;
+}
+
+/* =========================
+   2FA DARK MODE
+========================= */
+
+.doctor-settings-page.dark
+  .doctor-2fa-section {
+  border-top-color: #344640;
+}
+
+.doctor-settings-page.dark
+  .doctor-2fa-info strong {
+  color: #e4eeeb;
+}
+
+.doctor-settings-page.dark
+  .doctor-2fa-info p {
+  color: #93a19c;
+}
+
+.doctor-settings-page.dark
+  .doctor-password-wrapper button {
+  color: #e4eeeb;
+}
+
+/* =========================
+   2FA MOBILE
+========================= */
+
+@media (max-width: 650px) {
+  .doctor-2fa-section {
+    align-items: flex-start;
+  }
+
+  .doctor-2fa-info {
+    align-items: flex-start;
+  }
+}

@@ -1,33 +1,136 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
 import "./DoctorSettings.css";
 
 function DoctorSettings() {
   const user = JSON.parse(
     localStorage.getItem("user") ||
-      sessionStorage.getItem("user")
+      sessionStorage.getItem("user") ||
+      "null"
   );
 
   const token =
     localStorage.getItem("token") ||
     sessionStorage.getItem("token");
 
-  const [activeSection, setActiveSection] =
-    useState(null);
+  const [
+    activeSection,
+    setActiveSection,
+  ] = useState(null);
 
-  const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("doctorDarkMode") === "true"
-  );
+  const [darkMode, setDarkMode] =
+    useState(
+      localStorage.getItem(
+        "doctorDarkMode"
+      ) === "true"
+    );
 
-  const [formData, setFormData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
+  const [formData, setFormData] =
+    useState({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
 
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [loading, setLoading] =
+    useState(false);
+
+  const [message, setMessage] =
+    useState("");
+
   const [messageType, setMessageType] =
     useState("");
+
+  // =========================
+  // PASSWORD VISIBILITY
+  // =========================
+
+  const [
+    showCurrentPassword,
+    setShowCurrentPassword,
+  ] = useState(false);
+
+  const [
+    showNewPassword,
+    setShowNewPassword,
+  ] = useState(false);
+
+  const [
+    showConfirmPassword,
+    setShowConfirmPassword,
+  ] = useState(false);
+
+  // =========================
+  // 2FA STATE
+  // =========================
+
+  const [
+    twoFactorEnabled,
+    setTwoFactorEnabled,
+  ] = useState(false);
+
+  const [
+    twoFactorLoading,
+    setTwoFactorLoading,
+  ] = useState(false);
+
+  const [
+    twoFactorMessage,
+    setTwoFactorMessage,
+  ] = useState("");
+
+  const [
+    twoFactorMessageType,
+    setTwoFactorMessageType,
+  ] = useState("");
+
+  // =========================
+  // LOAD 2FA STATUS
+  // =========================
+
+  useEffect(() => {
+    const loadTwoFactorStatus =
+      async () => {
+        if (!token) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/auth/profile",
+            {
+              headers: {
+                Authorization:
+                  `Bearer ${token}`,
+              },
+            }
+          );
+
+          const data =
+            await response.json();
+
+          if (!response.ok) {
+            return;
+          }
+
+          setTwoFactorEnabled(
+            Boolean(
+              data.user?.twoFactorEnabled
+            )
+          );
+        } catch (error) {
+          console.error(
+            "Load doctor 2FA error:",
+            error
+          );
+        }
+      };
+
+    loadTwoFactorStatus();
+  }, [token]);
 
   // =========================
   // DARK MODE
@@ -57,28 +160,41 @@ function DoctorSettings() {
 
   const openSection = (section) => {
     setActiveSection(section);
+
     setMessage("");
     setMessageType("");
+
+    setTwoFactorMessage("");
+    setTwoFactorMessageType("");
   };
 
   const backToSettings = () => {
     setActiveSection(null);
+
     setMessage("");
     setMessageType("");
+
+    setTwoFactorMessage("");
+    setTwoFactorMessageType("");
 
     setFormData({
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
     });
+
+    setShowCurrentPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
   };
 
   // =========================
   // PASSWORD FORM
   // =========================
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } =
+      event.target;
 
     setFormData((current) => ({
       ...current,
@@ -93,8 +209,10 @@ function DoctorSettings() {
   // CHANGE PASSWORD
   // =========================
 
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
+  const handleChangePassword = async (
+    event
+  ) => {
+    event.preventDefault();
 
     setMessage("");
     setMessageType("");
@@ -112,7 +230,9 @@ function DoctorSettings() {
       return;
     }
 
-    if (formData.newPassword.length < 6) {
+    if (
+      formData.newPassword.length < 6
+    ) {
       setMessage(
         "New password must be at least 6 characters."
       );
@@ -133,6 +253,25 @@ function DoctorSettings() {
       return;
     }
 
+    if (
+      formData.currentPassword ===
+      formData.newPassword
+    ) {
+      setMessage(
+        "New password must be different from your current password."
+      );
+
+      setMessageType("error");
+      return;
+    }
+
+    if (!token) {
+      window.location.href =
+        "/doctor-login";
+
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -142,8 +281,11 @@ function DoctorSettings() {
           method: "PATCH",
 
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            "Content-Type":
+              "application/json",
+
+            Authorization:
+              `Bearer ${token}`,
           },
 
           body: JSON.stringify({
@@ -156,7 +298,8 @@ function DoctorSettings() {
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok) {
         setMessage(
@@ -169,7 +312,8 @@ function DoctorSettings() {
       }
 
       setMessage(
-        "Password changed successfully."
+        data.message ||
+          "Password changed successfully."
       );
 
       setMessageType("success");
@@ -179,6 +323,10 @@ function DoctorSettings() {
         newPassword: "",
         confirmPassword: "",
       });
+
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
     } catch (error) {
       console.error(
         "Change password error:",
@@ -194,6 +342,93 @@ function DoctorSettings() {
       setLoading(false);
     }
   };
+
+  // =========================
+  // ENABLE / DISABLE 2FA
+  // =========================
+
+  const handleTwoFactorToggle =
+    async () => {
+      if (!token) {
+        window.location.href =
+          "/doctor-login";
+
+        return;
+      }
+
+      try {
+        setTwoFactorLoading(true);
+        setTwoFactorMessage("");
+        setTwoFactorMessageType("");
+
+        const newStatus =
+          !twoFactorEnabled;
+
+        const response = await fetch(
+          "http://localhost:5000/api/auth/two-factor",
+          {
+            method: "PATCH",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+
+              Authorization:
+                `Bearer ${token}`,
+            },
+
+            body: JSON.stringify({
+              enabled: newStatus,
+            }),
+          }
+        );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          setTwoFactorMessage(
+            data.message ||
+              "Could not update two-factor authentication."
+          );
+
+          setTwoFactorMessageType(
+            "error"
+          );
+
+          return;
+        }
+
+        setTwoFactorEnabled(
+          Boolean(
+            data.twoFactorEnabled
+          )
+        );
+
+        setTwoFactorMessage(
+          data.message
+        );
+
+        setTwoFactorMessageType(
+          "success"
+        );
+      } catch (error) {
+        console.error(
+          "Update doctor 2FA error:",
+          error
+        );
+
+        setTwoFactorMessage(
+          "Cannot connect to the server."
+        );
+
+        setTwoFactorMessageType(
+          "error"
+        );
+      } finally {
+        setTwoFactorLoading(false);
+      }
+    };
 
   // =========================
   // LOGOUT
@@ -223,8 +458,8 @@ function DoctorSettings() {
             <h1>Settings</h1>
 
             <span>
-              Manage your account, security and
-              appearance.
+              Manage your account,
+              security and appearance.
             </span>
           </div>
 
@@ -256,7 +491,9 @@ function DoctorSettings() {
             </div>
 
             <div className="settings-menu-text">
-              <strong>Account Details</strong>
+              <strong>
+                Account Details
+              </strong>
 
               <span>
                 View your account information
@@ -268,11 +505,10 @@ function DoctorSettings() {
             </span>
           </button>
 
-          {/* PASSWORD */}
+          {/* PASSWORD & SECURITY */}
 
           <button
-            type="button"
-            className="settings-menu-item"
+            type="button"     className="settings-menu-item"
             onClick={() =>
               openSection("password")
             }
@@ -287,7 +523,8 @@ function DoctorSettings() {
               </strong>
 
               <span>
-                Change your account password
+                Manage password and
+                two-factor authentication
               </span>
             </div>
 
@@ -383,8 +620,8 @@ function DoctorSettings() {
             <h1>Account Details</h1>
 
             <p>
-              Information associated with your
-              account.
+              Information associated with
+              your account.
             </p>
           </div>
         </div>
@@ -426,9 +663,9 @@ function DoctorSettings() {
 
           <div className="settings-info-note">
             Professional details such as
-            specialties, experience, location
-            and bio can be changed from My
-            Profile.
+            specialties, experience,
+            location and bio can be changed
+            from My Profile.
           </div>
 
           <button
@@ -470,13 +707,16 @@ function DoctorSettings() {
             <h1>Password & Security</h1>
 
             <p>
-              Change the password you use to
-              access your doctor account.
+              Manage the security of your
+              doctor account.
             </p>
           </div>
         </div>
 
         <section className="doctor-settings-card">
+
+          {/* PASSWORD MESSAGE */}
+
           {message && (
             <div
               className={`settings-message settings-message-${messageType}`}
@@ -485,6 +725,8 @@ function DoctorSettings() {
             </div>
           )}
 
+          {/* PASSWORD FORM */}
+
           <form
             className="settings-password-form"
             onSubmit={
@@ -492,61 +734,139 @@ function DoctorSettings() {
             }
           >
             <div className="settings-field settings-field-full">
-              <label>
+              <label htmlFor="doctorCurrentPassword">
                 Current password
               </label>
 
-              <input
-                type="password"
-                name="currentPassword"
-                value={
-                  formData.currentPassword
-                }
-                onChange={handleChange}
-                der="Enter your current password"
-                autoComplete="current-password"
-              />
+              <div className="doctor-password-wrapper">
+                <input
+                  id="doctorCurrentPassword"
+                  type={
+                    showCurrentPassword
+                      ? "text"
+                      : "password"
+                  }
+                  name="currentPassword"
+                  value={
+                    formData.currentPassword
+                  }
+                  onChange={handleChange}
+                  placeholder="Enter your current password"
+                  autoComplete="current-password"
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowCurrentPassword(
+                      (current) =>
+                        !current
+                    )
+                  }
+                  aria-label={
+                    showCurrentPassword
+                      ? "Hide current password"
+                      : "Show current password"
+                  }
+                >
+                  {showCurrentPassword
+                    ? "🙈"
+                    : "👁"}
+                </button>
+              </div>
             </div>
 
             <div className="settings-password-row">
               <div className="settings-field">
-                <label>
+                <label htmlFor="doctorNewPassword">
                   New password
                 </label>
 
-                <input
-                  type="password"
-                  name="newPassword"
-                  value={
-                    formData.newPassword
-                  }
-                  onChange={handleChange}
-                  placeholder="Enter a new password"
-                  autoComplete="new-password"
-                />
+                <div className="doctor-password-wrapper">
+                  <input
+                    id="doctorNewPassword"
+                    type={
+                      showNewPassword
+                        ? "text"
+                        : "password"
+                    }
+                    name="newPassword"
+                    value={
+                      formData.newPassword
+                    }
+                    onChange={handleChange}
+                    placeholder="Enter a new password"
+                    autoComplete="new-password"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowNewPassword(
+                        (current) =>
+                          !current
+                      )
+                    }
+                    aria-label={
+                      showNewPassword
+                        ? "Hide new password"
+                        : "Show new password"
+                    }
+                  >
+                    {showNewPassword
+                      ? "🙈"
+                      : "👁"}
+                  </button>
+                </div>
               </div>
 
               <div className="settings-field">
-                <label>
+                <label htmlFor="doctorConfirmPassword">
                   Confirm new password
                 </label>
 
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={
-                    formData.confirmPassword
-                  }
-                  onChange={handleChange}
-                  placeholder="Repeat new password"
-                  autoComplete="new-password"
-                />
+                <div className="doctor-password-wrapper">
+                  <input
+                    id="doctorConfirmPassword"
+                    type={
+                      showConfirmPassword
+                        ? "text"
+                        : "password"
+                    }
+                    name="confirmPassword"
+                    value={
+                      formData.confirmPassword
+                    }
+                    onChange={handleChange}
+                    placeholder="Repeat new password"
+                    autoComplete="new-password"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowConfirmPassword(
+                        (current) =>
+                          !current
+                      )
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirmed password"
+                        : "Show confirmed password"
+                    }
+                  >
+                    {showConfirmPassword
+                      ? "🙈"
+                      : "👁"}
+                  </button>
+                </div>
               </div>
             </div>
 
             <small className="settings-password-help">
-              Use at least 6 characters for
-              your new password.
+              Use at least 6 characters
+              for your new password.
             </small>
 
             <div className="settings-password-actions">
@@ -561,6 +881,58 @@ function DoctorSettings() {
               </button>
             </div>
           </form>
+
+          {/* TWO-FACTOR AUTHENTICATION */}
+
+          <div className="doctor-2fa-section">
+            <div className="doctor-2fa-info">
+              <div className="settings-menu-icon">
+                🛡️
+              </div>
+
+              <div>
+                <strong>
+                  Two-Factor Authentication
+                </strong>
+
+                <p>
+                  {twoFactorEnabled
+                    ? "Two-factor authentication is enabled for your doctor account."
+                    : "Add an extra layer of security to your doctor account."}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={
+                twoFactorEnabled
+                  ? "settings-toggle active"
+                  : "settings-toggle"
+              }
+              onClick={
+                handleTwoFactorToggle
+              }
+              disabled={
+                twoFactorLoading
+              }
+              aria-label={
+                twoFactorEnabled
+                  ? "Disable two-factor authentication"
+                  : "Enable two-factor authentication"
+              }
+            >
+              <span />
+            </button>
+          </div>
+
+          {twoFactorMessage && (
+            <div
+              className={`settings-message settings-message-${twoFactorMessageType} doctor-2fa-message`}
+            >
+              {twoFactorMessage}
+            </div>
+          )}
         </section>
       </>
     );
