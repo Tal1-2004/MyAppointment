@@ -24,6 +24,7 @@ import Reviews from "./pages/Reviews";
 import PublicDoctorProfile from "./pages/PublicDoctorProfile";
 import VerifyEmail from "./pages/VerifyEmail";
 import VerifyTwoFactor from "./pages/VerifyTwoFactor";
+import Messages from "./pages/Messages";
 
 
 function App() {
@@ -123,6 +124,10 @@ function App() {
           <Route
             path="/doctor/:userId"
             element={<PublicDoctorProfile />}
+          />
+          <Route
+            path="/messages"
+            element={<Messages />}
           />
 
     </Routes>

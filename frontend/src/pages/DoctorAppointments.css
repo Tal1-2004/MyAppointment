@@ -718,3 +718,51 @@
     width: 100%;
   }
 }
+/* =========================
+   MESSAGE PATIENT
+========================= */
+
+.full-appointment-message-action {
+  grid-column: 1 / -1;
+
+  display: flex;
+  justify-content: flex-end;
+}
+
+.appointment-message-btn {
+  padding: 10px 15px;
+
+  border: 1px solid #cfe9de;
+  border-radius: 9px;
+
+  background: #eafaf3;
+  color: #168b64;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.appointment-message-btn:hover:not(:disabled) {
+  background: #dcf5e9;
+  border-color: #a9dcca;
+
+  transform: translateY(-1px);
+}
+
+.appointment-message-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .appointment-message-btn {
+    width: 100%;
+  }
+}

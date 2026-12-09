@@ -33,6 +33,9 @@ function DoctorAppointments() {
   const [updatingId, setUpdatingId] =
     useState(null);
 
+  const [openingChatId, setOpeningChatId] =
+    useState(null);
+
   // =========================
   // LOAD APPOINTMENTS
   // =========================
@@ -207,6 +210,60 @@ function DoctorAppointments() {
       setUpdatingId(null);
     }
   };
+
+  // =========================
+// MESSAGE PATIENT
+// =========================
+
+const openPatientChat = async (
+  appointmentId
+) => {
+  try {
+    setOpeningChatId(appointmentId);
+    setMessage("");
+
+    const response = await fetch(
+      "http://localhost:5000/api/messages/conversations",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify({
+          appointmentId,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setMessage(
+        data.message ||
+          "Could not open conversation."
+      );
+
+      return;
+    }
+
+    window.location.href =
+      "/messages";
+  } catch (error) {
+    console.error(
+      "Open patient chat error:",
+      error
+    );
+
+    setMessage(
+      "Cannot connect to the server."
+    );
+  } finally {
+    setOpeningChatId(null);
+  }
+};
 
   // =========================
   // FILTER
@@ -627,6 +684,31 @@ function DoctorAppointments() {
                                 : "No reason was provided by the patient."}
                             </p>
                           </div>
+
+                          {/* MESSAGE PATIENT */}
+
+                            {appointment.status !== "cancelled" && (
+                              <div className="full-appointment-message-action">
+                                <button
+                                  type="button"
+                                  className="appointment-message-btn"
+                                  disabled={
+                                    openingChatId ===
+                                    appointment._id
+                                  }
+                                  onClick={() =>
+                                    openPatientChat(
+                                      appointment._id
+                                    )
+                                  }
+                                >
+                                  {openingChatId ===
+                                  appointment._id
+                                    ? "Opening..."
+                                    : "💬 Message Patient"}
+                                </button>
+                              </div>
+                            )}
 
                           {/* UPCOMING ACTIONS */}
 

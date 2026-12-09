@@ -568,3 +568,34 @@
     width: 100%;
   }
 }
+.patient-message-doctor {
+  border: 1px solid #cfe9de;
+  border-radius: 9px;
+
+  padding: 10px 15px;
+
+  background: #eafaf3;
+  color: #168b64;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.patient-message-doctor:hover:not(:disabled) {
+  background: #dcf5e9;
+  border-color: #a9dcca;
+
+  transform: translateY(-1px);
+}
+
+.patient-message-doctor:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

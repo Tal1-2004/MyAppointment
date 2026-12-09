@@ -21,6 +21,9 @@ function PatientAppointments() {
   const [cancellingId, setCancellingId] =
     useState(null);
 
+  const [openingChatId, setOpeningChatId] =
+  useState(null);
+
   // =========================
   // LOAD APPOINTMENTS
   // =========================
@@ -133,6 +136,64 @@ function PatientAppointments() {
       setCancellingId(null);
     }
   };
+
+  // =========================
+// MESSAGE DOCTOR
+// =========================
+
+const openDoctorChat = async (
+  appointmentId
+) => {
+  try {
+    setOpeningChatId(appointmentId);
+    setMessage("");
+
+    const response = await fetch(
+      "http://localhost:5000/api/messages/conversations",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type":
+            "application/json",
+
+          Authorization:
+            `Bearer ${token}`,
+        },
+
+        body: JSON.stringify({
+          appointmentId,
+        }),
+      }
+    );
+
+    const data =
+      await response.json();
+
+    if (!response.ok) {
+      setMessage(
+        data.message ||
+          "Could not open conversation."
+      );
+
+      return;
+    }
+
+    window.location.href =
+      "/messages";
+  } catch (error) {
+    console.error(
+      "Open doctor chat error:",
+      error
+    );
+
+    setMessage(
+      "Cannot connect to the server."
+    );
+  } finally {
+    setOpeningChatId(null);
+  }
+};
 
   // =========================
   // FILTERS
@@ -379,31 +440,58 @@ function PatientAppointments() {
                     </p>
                   </div>
 
-                  {/* CANCEL ACTION */}
+                  {/* APPOINTMENT ACTIONS */}
 
-                  {appointment.status ===
-                    "upcoming" && (
-                    <div className="patient-appointment-actions">
-                      <button
-                        type="button"
-                        className="patient-cancel-appointment"
-                        disabled={
-                          cancellingId ===
-                          appointment._id
-                        }
-                        onClick={() =>
-                          cancelAppointment(
-                            appointment._id
-                          )
-                        }
-                      >
-                        {cancellingId ===
+            {appointment.status !== "cancelled" && (
+              <div className="patient-appointment-actions">
+
+                {/* MESSAGE DOCTOR */}
+
+                <button
+                  type="button"
+                  className="patient-message-doctor"
+                  disabled={
+                    openingChatId ===
+                    appointment._id
+                  }
+                  onClick={() =>
+                    openDoctorChat(
+                      appointment._id
+                    )
+                  }
+                >
+                  {openingChatId ===
+                  appointment._id
+                    ? "Opening..."
+                    : "💬 Message Doctor"}
+                </button>
+
+                {/* CANCEL APPOINTMENT */}
+
+                {appointment.status ===
+                  "upcoming" && (
+                  <button
+                    type="button"
+                    className="patient-cancel-appointment"
+                    disabled={
+                      cancellingId ===
+                      appointment._id
+                    }
+                    onClick={() =>
+                      cancelAppointment(
                         appointment._id
-                          ? "Cancelling..."
-                          : "Cancel Appointment"}
-                      </button>
-                    </div>
-                  )}
+                      )
+                    }
+                  >
+                    {cancellingId ===
+                    appointment._id
+                      ? "Cancelling..."
+                      : "Cancel Appointment"}
+                  </button>
+                )}
+
+              </div>
+            )}
 
                 </article>
               )

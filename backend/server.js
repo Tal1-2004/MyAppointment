@@ -16,6 +16,8 @@ const notificationRoutes =
   require("./routes/notificationRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");  
 const serviceRoutes = require("./routes/serviceRoutes");
+const messageRoutes =
+  require("./routes/messageRoutes");
 
 const app = express();
 
@@ -37,6 +39,10 @@ app.get("/", (req, res) => {
   res.send("API Working");
 });
 app.use("/api/reviews", reviewRoutes);
+app.use(
+  "/api/messages",
+  messageRoutes
+);
 
 const PORT = process.env.PORT || 5000;
 

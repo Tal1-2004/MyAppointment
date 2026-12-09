@@ -1305,3 +1305,46 @@
     width: 100%;
   }
 }
+/* =========================
+   MESSAGE UNREAD BADGES
+========================= */
+
+.doctor-messages-nav-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.doctor-messages-count,
+.doctor-quick-message-count {
+  min-width: 22px;
+  height: 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 6px;
+
+  background: #e5484d;
+  color: #ffffff;
+
+  border-radius: 999px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  box-sizing: border-box;
+}
+
+.doctor-quick-message-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doctor-quick-message-count {
+  min-width: 21px;
+  height: 21px;
+}

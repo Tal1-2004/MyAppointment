@@ -37,6 +37,11 @@ function PatientDashboard() {
     useState(0);
 
   const [
+    messageUnreadCount,
+    setMessageUnreadCount,
+  ] = useState(0);
+
+  const [
     notificationsOpen,
     setNotificationsOpen,
   ] = useState(false);
@@ -186,6 +191,60 @@ function PatientDashboard() {
 
     fetchNotifications();
   }, [token]);
+
+  // =========================
+// LOAD UNREAD MESSAGES
+// =========================
+
+useEffect(() => {
+  const fetchUnreadMessages = async () => {
+    if (!token) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/messages/conversations",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error(
+          "Load unread messages error:",
+          data.message
+        );
+
+        return;
+      }
+
+      const totalUnread = (
+        data.conversations || []
+      ).reduce(
+        (total, conversation) =>
+          total +
+          Number(
+            conversation.unreadCount || 0
+          ),
+        0
+      );
+
+      setMessageUnreadCount(totalUnread);
+    } catch (error) {
+      console.error(
+        "Load unread messages error:",
+        error
+      );
+    }
+  };
+
+  fetchUnreadMessages();
+}, [token]);
 
   // =========================
   // DATE HELPERS
@@ -458,6 +517,7 @@ function PatientDashboard() {
 
           <span>MyAppointment</span>
         </button>
+        
 
         <nav className="patient-dashboard-nav">
           <button
@@ -476,6 +536,26 @@ function PatientDashboard() {
           >
             📅 My Appointments
           </button>
+
+          <button
+            type="button"
+            className="patient-messages-nav-button"
+            onClick={() => {
+              window.location.href =
+                "/messages";
+            }}
+          >
+            <span>💬 Messages</span>
+
+            {messageUnreadCount > 0 && (
+              <span className="patient-messages-count">
+                {messageUnreadCount > 9
+                  ? "9+"
+                  : messageUnreadCount}
+              </span>
+            )}
+          </button>
+
 
           <button
             type="button"
@@ -956,6 +1036,27 @@ function PatientDashboard() {
                 </p>
               </div>
             </button>
+
+            <button
+                type="button"
+                onClick={() => {
+                  window.location.href =
+                    "/messages";
+                }}
+              >
+                <span>💬</span>
+
+                <div>
+                  <strong className="patient-quick-message-title">
+                      Messages
+                    </strong>
+
+                  <p>
+                    View and message doctors connected
+                    to your appointments.
+                  </p>
+                </div>
+              </button>
 
             <button
               type="button"
