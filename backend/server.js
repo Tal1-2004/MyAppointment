@@ -18,6 +18,8 @@ const reviewRoutes = require("./routes/reviewRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const messageRoutes =
   require("./routes/messageRoutes");
+const aiRoutes =
+  require("./routes/aiRoutes");
 
 const app = express();
 
@@ -42,6 +44,10 @@ app.use("/api/reviews", reviewRoutes);
 app.use(
   "/api/messages",
   messageRoutes
+);
+app.use(
+  "/api/ai",
+  aiRoutes
 );
 
 const PORT = process.env.PORT || 5000;

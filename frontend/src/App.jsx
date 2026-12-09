@@ -26,112 +26,226 @@ import VerifyEmail from "./pages/VerifyEmail";
 import VerifyTwoFactor from "./pages/VerifyTwoFactor";
 import Messages from "./pages/Messages";
 
+import MyHealthAssistant from "./components/MyHealthAssistant";
 
 function App() {
+  // =========================
+  // LOGGED IN USER
+  // =========================
+
+  const user = JSON.parse(
+    localStorage.getItem("user") ||
+      sessionStorage.getItem("user") ||
+      "null"
+  );
+
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <>
-            <Navbar />
-            <Home />
-          </>
-        }
-      />
+    <>
+      <Routes>
 
-      <Route path="/login" element={<Login />} />
-      <Route
-        path="/verify-2fa"
-        element={<VerifyTwoFactor />}
-      />
+        {/* =========================
+            PUBLIC
+        ========================= */}
 
-      <Route path="/register" element={<Register />} />
-      <Route
-        path="/verify-email"
-        element={<VerifyEmail />}
-      />
-      <Route path="/book-appointment" element={<BookAppointment />} />
-      <Route
-        path="/doctors"
-        element={
-          <>
-            <Navbar />
-            <Doctors />
-          </>
-        }
-      />
-      <Route
-        path="/doctor-register"
-        element={<DoctorRegister />}
-      />
-      <Route
-          path="/doctor-dashboard"
-          element={<DoctorDashboard />}
-        />
-      <Route
-        path="/admin-dashboard"
-        element={<AdminDashboard />}
-      />
-      <Route
-        path="/admin/doctors/:id"
-        element={<AdminDoctorProfile />}
-      />
-          <Route
-      path="/for-doctors"
-      element={<ForDoctors />}
-      />
         <Route
-      path="/doctor-login"
-      element={<DoctorLogin />}
-      />
-      <Route
-      path="/doctor-availability"
-      element={<DoctorAvailability />}
-      />
-      <Route
-        path="/doctor-profile"
-        element={<DoctorProfile />}
-      />
-      <Route
-        path="/doctor-appointments"
-        element={<DoctorAppointments />}
-      />
-      <Route
-        path="/doctor-settings"
-        element={<DoctorSettings />}
-      />
-      <Route
-        path="/patient-dashboard"
-        element={<PatientDashboard />}
-      />
+          path="/"
+          element={
+            <>
+              <Navbar />
+              <Home />
+            </>
+          }
+        />
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        <Route
+          path="/verify-email"
+          element={<VerifyEmail />}
+        />
+
+        <Route
+          path="/verify-2fa"
+          element={<VerifyTwoFactor />}
+        />
+
+        <Route
+          path="/for-doctors"
+          element={<ForDoctors />}
+        />
+
+        {/* =========================
+            DOCTORS PUBLIC
+        ========================= */}
+
+        <Route
+          path="/doctors"
+          element={
+            <>
+              <Navbar />
+              <Doctors />
+            </>
+          }
+        />
+
+        <Route
+          path="/doctor/:userId"
+          element={
+            <PublicDoctorProfile />
+          }
+        />
+
+        {/* =========================
+            BOOKING
+        ========================= */}
+
+        <Route
+          path="/book-appointment"
+          element={
+            <BookAppointment />
+          }
+        />
+
+        {/* =========================
+            PATIENT
+        ========================= */}
+
+        <Route
+          path="/patient-dashboard"
+          element={
+            <PatientDashboard />
+          }
+        />
+
         <Route
           path="/patient-profile"
-          element={<PatientProfile />}
+          element={
+            <PatientProfile />
+          }
         />
+
         <Route
           path="/my-appointments"
-          element={<PatientAppointments />}
+          element={
+            <PatientAppointments />
+          }
         />
-        <Route
-            path="/patient-settings"
-            element={<PatientSettings />}
-          />
-          <Route
-            path="/appointments/:appointmentId/review"
-            element={<Reviews />}
-          />
-          <Route
-            path="/doctor/:userId"
-            element={<PublicDoctorProfile />}
-          />
-          <Route
-            path="/messages"
-            element={<Messages />}
-          />
 
-    </Routes>
-    
+        <Route
+          path="/patient-settings"
+          element={
+            <PatientSettings />
+          }
+        />
+
+        <Route
+          path="/appointments/:appointmentId/review"
+          element={<Reviews />}
+        />
+
+        {/* =========================
+            MESSAGES
+        ========================= */}
+
+        <Route
+          path="/messages"
+          element={<Messages />}
+        />
+
+        {/* =========================
+            DOCTOR AUTH
+        ========================= */}
+
+        <Route
+          path="/doctor-register"
+          element={
+            <DoctorRegister />
+          }
+        />
+
+        <Route
+          path="/doctor-login"
+          element={
+            <DoctorLogin />
+          }
+        />
+
+        {/* =========================
+            DOCTOR
+        ========================= */}
+
+        <Route
+          path="/doctor-dashboard"
+          element={
+            <DoctorDashboard />
+          }
+        />
+
+        <Route
+          path="/doctor-availability"
+          element={
+            <DoctorAvailability />
+          }
+        />
+
+        <Route
+          path="/doctor-profile"
+          element={
+            <DoctorProfile />
+          }
+        />
+
+        <Route
+          path="/doctor-appointments"
+          element={
+            <DoctorAppointments />
+          }
+        />
+
+        <Route
+          path="/doctor-settings"
+          element={
+            <DoctorSettings />
+          }
+        />
+
+        {/* =========================
+            ADMIN
+        ========================= */}
+
+        <Route
+          path="/admin-dashboard"
+          element={
+            <AdminDashboard />
+          }
+        />
+
+        <Route
+          path="/admin/doctors/:id"
+          element={
+            <AdminDoctorProfile />
+          }
+        />
+
+      </Routes>
+
+      {/* =========================
+          MYHEALTH ASSISTANT
+          PATIENT ONLY
+      ========================= */}
+
+      {user?.role === "patient" && (
+        <MyHealthAssistant />
+      )}
+    </>
   );
 }
 
