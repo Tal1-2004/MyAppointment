@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const {
   sendVerificationEmail,
   sendTwoFactorCode,
+  sendPasswordResetEmail,
 } = require("../services/emailService");
 
 
@@ -245,6 +246,7 @@ const {
       {
         id: user._id,
         role: user.role,
+        tokenVersion: user.tokenVersion ?? 0,
       },
       process.env.JWT_SECRET,
       {
@@ -345,12 +347,14 @@ const verifyTwoFactorCode = async (req, res) => {
       {
         id: user._id,
         role: user.role,
+        tokenVersion: user.tokenVersion ?? 0,
       },
       process.env.JWT_SECRET,
       {
         expiresIn: "1d",
       }
     );
+
 
     return res.status(200).json({
       message: "Login successful",
@@ -507,6 +511,9 @@ const updateTwoFactorSettings = async (
         10
       );
 
+      user.tokenVersion =
+        (user.tokenVersion ?? 0) + 1;
+
       await user.save();
 
       return res.status(200).json({
@@ -637,8 +644,203 @@ const updateUserProfile = async (req, res) => {
     });
   }
 };
+// ==============================
+// FORGOT PASSWORD
+// ==============================
 
- module.exports = {
+const forgotPassword = async (req, res) => {
+  const successMessage =
+    "If an account exists with this email, a password reset link will be sent.";
+
+  try {
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    const user = await User.findOne({ email });
+
+    // Mos zbulo nëse email-i ekziston.
+    if (!user) {
+      return res.status(200).json({
+        message: successMessage,
+      });
+    }
+
+    const resetToken = crypto
+      .randomBytes(32)
+      .toString("hex");
+
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.resetPasswordToken = hashedToken;
+
+    user.resetPasswordExpires = new Date(
+      Date.now() + 15 * 60 * 1000
+    );
+
+    await user.save();
+
+    try {
+      await sendPasswordResetEmail({
+        email: user.email,
+        name: user.name,
+        resetToken,
+      });
+    } catch (emailError) {
+      console.error(
+        "Password reset email error:",
+        emailError
+      );
+
+      // Pastro token-in nëse email-i dështon.
+      await User.updateOne(
+        {
+          _id: user._id,
+          resetPasswordToken: hashedToken,
+        },
+        {
+          $set: {
+            resetPasswordToken: null,
+            resetPasswordExpires: null,
+          },
+        }
+      );
+    }
+
+    return res.status(200).json({
+      message: successMessage,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+
+    return res.status(500).json({
+      message: "Unable to process your request.",
+    });
+  }
+};
+
+// ==============================
+// RESET PASSWORD
+// ==============================
+
+const resetPassword = async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+
+    // VALIDATION
+    if (
+      typeof token !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(token) ||
+      typeof newPassword !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Invalid reset request.",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message:
+          "Password must contain at least 8 characters.",
+      });
+    }
+
+    // HASH RESET TOKEN
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // FIND USER WITH VALID TOKEN
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: {
+        $gt: new Date(),
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message:
+          "Password reset link is invalid or has expired.",
+      });
+    }
+
+    // PREVENT REUSING THE SAME PASSWORD
+    const samePassword = await bcrypt.compare(
+      newPassword,
+      user.password
+    );
+
+    if (samePassword) {
+      return res.status(400).json({
+        message:
+          "New password must be different from your current password.",
+      });
+    }
+
+    // HASH NEW PASSWORD
+    const hashedPassword = await bcrypt.hash(
+      newPassword,
+      10
+    );
+
+    // UPDATE PASSWORD AND INVALIDATE RESET TOKEN
+    const result = await User.updateOne(
+      {
+        _id: user._id,
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: {
+          $gt: new Date(),
+        },
+      },
+      {
+        $set: {
+          password: hashedPassword,
+          resetPasswordToken: null,
+          resetPasswordExpires: null,
+          twoFactorCode: null,
+          twoFactorExpires: null,
+        },
+        $inc: {
+          tokenVersion: 1,
+        },
+      }
+    );
+
+    if (result.modifiedCount !== 1) {
+      return res.status(400).json({
+        message:
+          "Password reset link is invalid or has expired.",
+      });
+    }
+
+    return res.status(200).json({
+      message:
+        "Password reset successfully. You can now log in.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
+
+    return res.status(500).json({
+      message:
+        "Unable to reset password. Please try again.",
+    });
+  }
+};
+
+
+module.exports = {
   registerUser,
   verifyEmail,
   loginUser,
@@ -647,4 +849,6 @@ const updateUserProfile = async (req, res) => {
   changePassword,
   getUserProfile,
   updateUserProfile,
+  forgotPassword,
+  resetPassword,
 };

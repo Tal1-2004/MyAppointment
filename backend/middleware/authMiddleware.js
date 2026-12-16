@@ -26,6 +26,37 @@ const protect = async (req, res, next) => {
 
     const user = await User.findById(decoded.id).select("-password");
 
+  // CHECK IF USER EXISTS
+  if (!user) {
+    return res.status(401).json({
+      message: "User no longer exists.",
+    });
+  }
+
+  // CHECK JWT SESSION VERSION
+  if (
+    decoded.tokenVersion !==
+    (user.tokenVersion ?? 0)
+  ) {
+    return res.status(401).json({
+      message:
+        "Your session has expired. Please log in again.",
+    });
+  }
+
+  req.user = user;
+
+      // CHECK JWT SESSION VERSION
+      if (
+        decoded.tokenVersion !==
+        (user.tokenVersion ?? 0)
+      ) {
+        return res.status(401).json({
+          message:
+            "Your session has expired. Please log in again.",
+        });
+      }
+
     if (!user) {
       return res.status(401).json({
         message: "User no longer exists.",

@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const { rateLimit } = require("express-rate-limit");
 const dns = require("node:dns");
 const adminRoutes = require("./routes/adminRoutes");
 
@@ -22,11 +23,47 @@ const aiRoutes =
   require("./routes/aiRoutes");
 
 const app = express();
+// ==============================
+// PASSWORD RESET RATE LIMITING
+// ==============================
+
+// FORGOT PASSWORD LIMITER
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    message:
+      "Too many password reset requests. Please try again in 15 minutes.",
+  },
+});
+
+// RESET PASSWORD LIMITER
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    message:
+      "Too many reset attempts. Please try again in 15 minutes.",
+  },
+});
 
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
 
+app.use(
+  "/api/auth/forgot-password",
+  forgotPasswordLimiter
+);
+
+app.use(
+  "/api/auth/reset-password",
+  resetPasswordLimiter
+);
 app.use("/api/auth", authRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/doctors", doctorRoutes);

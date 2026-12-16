@@ -211,3 +211,126 @@
     font-size: 28px;
   }
 }
+/* =========================
+   PASSWORD SHOW / HIDE
+========================= */
+
+.register-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.register-password-wrapper input {
+  width: 100%;
+  padding-right: 52px;
+  box-sizing: border-box;
+}
+
+.register-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+
+  color: #64748b;
+  font-size: 20px;
+
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.register-password-toggle:hover {
+  color: #15966b;
+  background: #f0fdf7;
+}
+
+.register-password-toggle:focus-visible {
+  outline: 2px solid #18a875;
+  outline-offset: 2px;
+}
+
+/* =========================
+   INPUT IMPROVEMENTS
+========================= */
+
+.register-group input {
+  box-sizing: border-box;
+}
+
+/* =========================
+   LOADING BUTTON
+========================= */
+
+.register-submit:disabled {
+  background: #8bd5b8;
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.8;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 500px) {
+  .register-page {
+    padding: 20px 12px;
+  }
+
+  .register-card {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+
+  .register-heading h1 {
+    font-size: 28px;
+  }
+}
+/* EMAIL VALIDATION */
+
+.register-group input.input-error {
+  border: 1px solid #ef4444;
+  background: #fffafa;
+}
+
+.register-group input.input-error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.register-field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+
+  margin-top: 2px;
+  animation: errorFadeIn 0.2s ease;
+}
+
+@keyframes errorFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

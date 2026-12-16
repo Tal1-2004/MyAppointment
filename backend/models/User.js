@@ -43,6 +43,12 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
+    // JWT SESSION VERSION
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+
     role: {
       type: String,
       enum: ["patient", "doctor", "admin"],
@@ -74,6 +80,15 @@ const userSchema = new mongoose.Schema(
     },
 
     twoFactorExpires: {
+      type: Date,
+      default: null,
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
       type: Date,
       default: null,
     },

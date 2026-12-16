@@ -890,10 +890,154 @@ MyAppointment
     `,
   });
 };
+// ==============================
+// PASSWORD RESET EMAIL
+// ==============================
+
+const sendPasswordResetEmail = async ({
+  email,
+  name,
+  resetToken,
+}) => {
+  const frontendUrl =
+    process.env.FRONTEND_URL || "http://localhost:5173";
+
+  const resetUrl =
+    `${frontendUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+  await transporter.sendMail({
+    from: `"MyAppointment" <${process.env.EMAIL_USER}>`,
+    to: email,
+
+    subject: "Reset your password - MyAppointment",
+
+    text: `
+Hi ${name},
+
+We received a request to reset your MyAppointment password.
+
+Use the following link to create a new password:
+
+${resetUrl}
+
+This link expires in 15 minutes.
+
+If you did not request a password reset, you can safely ignore this email.
+
+MyAppointment
+    `,
+
+    html: `
+      <div style="
+        background:#f0fdf7;
+        padding:40px 20px;
+        font-family:Arial,sans-serif;
+        color:#263b3a;
+      ">
+        <div style="
+          max-width:600px;
+          margin:auto;
+          background:#ffffff;
+          border:1px solid #e1eee9;
+          border-radius:16px;
+          overflow:hidden;
+        ">
+
+          <div style="
+            background:#18a875;
+            padding:24px;
+            text-align:center;
+            color:#ffffff;
+          ">
+            <h1 style="margin:0;font-size:24px;">
+              MyAppointment
+            </h1>
+
+            <p style="margin:8px 0 0;">
+              Password Recovery
+            </p>
+          </div>
+
+          <div style="
+            padding:32px;
+            text-align:center;
+          ">
+
+            <h2 style="
+              color:#16332b;
+              margin:0 0 12px;
+            ">
+              Reset your password
+            </h2>
+
+            <p style="
+              color:#64748b;
+              line-height:1.7;
+              margin-bottom:24px;
+            ">
+              We received a request to reset your
+              MyAppointment password.
+              Click the button below to create
+              a new password.
+            </p>
+
+            <a
+              href="${resetUrl}"
+              style="
+                display:inline-block;
+                padding:14px 28px;
+                background:#18a875;
+                color:#ffffff;
+                text-decoration:none;
+                border-radius:9px;
+                font-weight:bold;
+                font-size:14px;
+              "
+            >
+              Reset Password
+            </a>
+
+            <p style="
+              color:#64748b;
+              font-size:13px;
+              line-height:1.6;
+              margin-top:26px;
+            ">
+              This link expires in
+              <strong>15 minutes</strong>.
+            </p>
+
+            <p style="
+              color:#94a3b8;
+              font-size:13px;
+              line-height:1.6;
+            ">
+              If you did not request a password reset,
+              you can safely ignore this email.
+            </p>
+
+          </div>
+
+          <div style="
+            padding:18px;
+            background:#f8faf9;
+            color:#94a3b8;
+            text-align:center;
+            font-size:12px;
+          ">
+            MyAppointment • Account Security
+          </div>
+
+        </div>
+      </div>
+    `,
+  });
+};
 
 module.exports = {
   sendVerificationEmail,
   sendTwoFactorCode,
   sendAppointmentConfirmation,
   sendAppointmentCompletedEmail,
+  sendPasswordResetEmail,
 };

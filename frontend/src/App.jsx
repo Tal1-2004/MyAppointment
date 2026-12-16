@@ -25,6 +25,8 @@ import PublicDoctorProfile from "./pages/PublicDoctorProfile";
 import VerifyEmail from "./pages/VerifyEmail";
 import VerifyTwoFactor from "./pages/VerifyTwoFactor";
 import Messages from "./pages/Messages";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import MyHealthAssistant from "./components/MyHealthAssistant";
 
@@ -67,6 +69,18 @@ function App() {
           element={<Register />}
         />
 
+        {/* FORGOT PASSWORD */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        {/* RESET PASSWORD */}
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
         <Route
           path="/verify-email"
           element={<VerifyEmail />}
@@ -81,6 +95,8 @@ function App() {
           path="/for-doctors"
           element={<ForDoctors />}
         />
+
+        
 
         {/* =========================
             DOCTORS PUBLIC
