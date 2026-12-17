@@ -79,21 +79,28 @@ function PatientProfile() {
   // IMAGE URL
   // =========================
 
-  const getProfileImageUrl = (imagePath) => {
-    if (!imagePath) {
-      return "";
-    }
+  const getProfileImageUrl = (imagePath, refresh = false) => {
+  if (!imagePath) return "";
 
-    if (imagePath.startsWith("http")) {
-      return imagePath;
-    }
+  let imageUrl = "";
 
+  if (imagePath.startsWith("http")) {
+    imageUrl = imagePath;
+  } else {
     const cleanPath = imagePath
       .replaceAll("\\", "/")
       .replace(/^\/+/, "");
 
-    return `http://localhost:5000/${cleanPath}`;
-  };
+    imageUrl = `http://localhost:5000/${cleanPath}`;
+  }
+
+  if (refresh) {
+    const separator = imageUrl.includes("?") ? "&" : "?";
+    imageUrl += `${separator}v=${Date.now()}`;
+  }
+
+  return imageUrl;
+};
 
   // =========================
   // DATE HELPERS
@@ -218,7 +225,8 @@ function PatientProfile() {
 
         setImagePreview(
           getProfileImageUrl(
-            data.user.profileImage
+            data.user.profileImage,
+            true
           )
         );
 
@@ -511,13 +519,20 @@ function PatientProfile() {
         storage.getItem("user") || "{}"
       );
 
-      storage.setItem(
-        "user",
-        JSON.stringify({
+      const updatedUser = {
           ...storedUser,
           name: data.user.name,
-        })
-      );
+          profileImage: data.user.profileImage,
+        };
+
+        storage.setItem(
+          "user",
+          JSON.stringify(updatedUser)
+        );
+
+        window.dispatchEvent(
+          new Event("userUpdated")
+        );
 
       setPhotoModalOpen(false);
       setTemporaryImage(null);

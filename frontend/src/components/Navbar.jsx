@@ -12,11 +12,55 @@ function Navbar() {
 
   const profileRef = useRef(null);
 
-  const user = JSON.parse(
-    localStorage.getItem("user") ||
-      sessionStorage.getItem("user") ||
-      "null"
-  );
+  const getStoredUser = () => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("user") ||
+        sessionStorage.getItem("user") ||
+        "null"
+    );
+  } catch {
+    return null;
+  }
+};
+
+const [user, setUser] = useState(getStoredUser);
+
+const [imageVersion, setImageVersion] = useState(
+  Date.now()
+);
+
+const [imageError, setImageError] = useState(false);
+
+useEffect(() => {
+  const updateUser = () => {
+    setUser(getStoredUser());
+    setImageVersion(Date.now());
+    setImageError(false);
+  };
+
+  window.addEventListener("userUpdated", updateUser);
+  window.addEventListener("storage", updateUser);
+
+  return () => {
+    window.removeEventListener("userUpdated", updateUser);
+    window.removeEventListener("storage", updateUser);
+  };
+}, []);
+
+const getProfileImageUrl = (imagePath) => {
+  if (!imagePath) return "";
+
+  const baseUrl = imagePath.startsWith("http")
+    ? imagePath
+    : `http://localhost:5000/${imagePath
+        .replaceAll("\\", "/")
+        .replace(/^\/+/, "")}`;
+
+  const separator = baseUrl.includes("?") ? "&" : "?";
+
+  return `${baseUrl}${separator}v=${imageVersion}`;
+};
 
   // =========================
   // BOOK APPOINTMENT
@@ -152,9 +196,15 @@ function Navbar() {
               }
             >
               <span className="profile-avatar">
-                {user.name
-                  ?.charAt(0)
-                  .toUpperCase() || "U"}
+                {user.profileImage && !imageError ? (
+                  <img
+                    src={getProfileImageUrl(user.profileImage)}
+                    alt={`${user.name || "User"} profile`}
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  user.name?.charAt(0).toUpperCase() || "U"
+                )}
               </span>
 
               <span className="profile-name">
