@@ -2,11 +2,6 @@ require("dotenv").config();
 
 const nodemailer = require("nodemailer");
 
-console.log("EMAIL SERVICE CHECK:", {
-  userLoaded: Boolean(process.env.EMAIL_USER),
-  passLoaded: Boolean(process.env.EMAIL_PASS),
-});
-
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
