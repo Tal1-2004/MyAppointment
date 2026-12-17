@@ -1,4 +1,11 @@
+require("dotenv").config();
+
 const nodemailer = require("nodemailer");
+
+console.log("EMAIL SERVICE CHECK:", {
+  userLoaded: Boolean(process.env.EMAIL_USER),
+  passLoaded: Boolean(process.env.EMAIL_PASS),
+});
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -1034,10 +1041,197 @@ MyAppointment
   });
 };
 
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+
+
+  // ==============================
+// CONTACT US - ADMIN REPLY EMAIL
+// ==============================
+
+const sendContactReplyEmail = async ({
+  email,
+  name,
+  subject,
+  reply,
+}) => {
+  const safeName = escapeHtml(name);
+  const safeSubject = escapeHtml(subject);
+  const safeReply = escapeHtml(reply);
+
+  await transporter.sendMail({
+    from: `"MyAppointment Support" <${process.env.EMAIL_USER}>`,
+
+    to: email,
+    replyTo: process.env.EMAIL_USER,
+
+    subject: `Re: ${subject} - MyAppointment Support`,
+
+    text: `
+Hi ${safeName}, thank you for reaching
+
+Thank you for contacting MyAppointment.
+
+Our support team has responded to your request.
+
+Your message subject:
+${safeSubject}
+
+Our response:
+${safeReply}
+
+If you have any further questions or need additional assistance,
+simply reply to this email. Our support team will be happy to help.
+
+Best regards,
+MyAppointment Support Team
+    `,
+
+    html: `
+      <div style="
+        background:#f0fdf7;
+        padding:40px 20px;
+        font-family:Arial,sans-serif;
+        color:#263b3a;
+      ">
+        <div style="
+          max-width:600px;
+          margin:auto;
+          background:#ffffff;
+          border:1px solid #e1eee9;
+          border-radius:16px;
+          overflow:hidden;
+        ">
+
+          <div style="
+            background:#0aaa68;
+            padding:25px;
+            text-align:center;
+            color:#ffffff;
+          ">
+            <h1 style="margin:0;font-size:24px;">
+              MyAppointment
+            </h1>
+
+            <p style="margin:8px 0 0;">
+              Support Team
+            </p>
+          </div>
+
+          <div style="padding:32px;">
+
+            <h2 style="
+              color:#183b33;
+              margin-top:0;
+            ">
+              Hello!
+            </h2>
+
+            <p style="
+              color:#64748b;
+              line-height:1.7;
+            ">
+              Hi ${name}, thank you for reaching
+              out to MyAppointment.
+            </p>
+
+            <p style="
+              color:#64748b;
+              line-height:1.7;
+            ">
+              Our support team has reviewed
+              your request and provided
+              the following response.
+            </p>
+
+            <div style="
+              background:#f8faf9;
+              border:1px solid #e7efec;
+              border-radius:12px;
+              padding:20px;
+              margin:25px 0;
+            ">
+
+              <p style="
+                color:#64748b;
+                font-size:12px;
+                font-weight:bold;
+                margin-top:0;
+              ">
+                SUBJECT
+              </p>
+
+              <h3 style="
+                color:#183b33;
+                margin-top:0;
+              ">
+                ${subject}
+              </h3>
+
+              <p style="
+                color:#64748b;
+                font-size:12px;
+                font-weight:bold;
+              ">
+                SUPPORT RESPONSE
+              </p>
+
+              <p style="
+                color:#334155;
+                line-height:1.8;
+                white-space:pre-wrap;
+              ">
+                ${reply}
+              </p>
+            </div>
+
+            <p style="
+              color:#64748b;
+              line-height:1.7;
+            ">
+              If you need further assistance,
+              please contact us again through
+              MyAppointment.
+            </p>
+
+            <p style="
+              color:#183b33;
+              font-weight:bold;
+              margin-top:25px;
+            ">
+              Best regards,<br/>
+              MyAppointment Support Team
+            </p>
+
+          </div>
+
+          <div style="
+            padding:18px;
+            background:#f8faf9;
+            text-align:center;
+            color:#94a3b8;
+            font-size:12px;
+          ">
+            MyAppointment • Customer Support
+          </div>
+
+        </div>
+      </div>
+    `,
+  });
+};
+
 module.exports = {
   sendVerificationEmail,
   sendTwoFactorCode,
   sendAppointmentConfirmation,
   sendAppointmentCompletedEmail,
   sendPasswordResetEmail,
+  sendContactReplyEmail,
 };

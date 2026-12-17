@@ -1,0 +1,293 @@
+.about-page {
+  color: #263b3a;
+  background: #ffffff;
+}
+
+.about-hero {
+  padding: 105px 8%;
+  text-align: center;
+  background: linear-gradient(135deg, #f0fdf8, #ffffff);
+}
+
+.about-label {
+  color: #0aaa68;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.about-hero h1 {
+  max-width: 750px;
+  margin: 22px auto;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.about-hero h1 span {
+  color: #0aaa68;
+}
+
+.about-hero p {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #64748b;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.about-hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.about-primary-btn,
+.about-secondary-btn {
+  padding: 14px 25px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.about-primary-btn {
+  color: white;
+  background: #0aaa68;
+}
+
+.about-primary-btn:hover {
+  background: #078c56;
+}
+
+.about-secondary-btn {
+  color: #0aaa68;
+  border: 1px solid #0aaa68;
+}
+
+.about-secondary-btn:hover {
+  background: #f0fdf8;
+}
+
+/* MISSION */
+
+.about-mission {
+  padding: 90px 8%;
+}
+
+.about-section-heading {
+  max-width: 650px;
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+.about-section-heading h2 {
+  margin: 15px 0;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.about-section-heading p {
+  color: #64748b;
+  line-height: 1.8;
+}
+
+.about-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1150px;
+  margin: auto;
+}
+
+.about-card {
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e7efec;
+  border-radius: 16px;
+  transition: 0.25s;
+}
+
+.about-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+}
+
+.about-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 25px;
+  color: #0aaa68;
+  background: #e6f9f1;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.about-card h3 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+.about-card p {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+/* HOW IT WORKS */
+
+.about-how {
+  padding: 90px 8%;
+  background: #f8fcfa;
+}
+
+.about-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  max-width: 1100px;
+  margin: auto;
+  text-align: center;
+}
+
+.about-step span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 22px;
+  color: white;
+  background: #0aaa68;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.about-step h3 {
+  font-size: 20px;
+}
+
+.about-step p {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+/* CALL TO ACTION */
+
+.about-cta {
+  padding: 85px 8%;
+  text-align: center;
+  color: white;
+  background: #0aaa68;
+}
+
+.about-cta h2 {
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.about-cta p {
+  margin: 18px 0 35px;
+  line-height: 1.7;
+}
+
+.about-cta a {
+  display: inline-block;
+  padding: 14px 28px;
+  color: #0aaa68;
+  background: white;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-cta a:hover {
+  background: #e6f9f1;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .about-hero {
+    padding: 75px 6%;
+  }
+
+  .about-mission,
+  .about-how {
+    padding: 65px 6%;
+  }
+
+  .about-cards,
+  .about-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .about-card {
+    padding: 28px;
+  }
+
+  .about-cta {
+    padding: 65px 6%;
+  }
+}
+/* FIX TEXT VISIBILITY */
+
+.about-page {
+  color: #263b3a;
+}
+
+.about-page h1,
+.about-page h2,
+.about-page h3 {
+  color: #183b33;
+}
+
+.about-page p {
+  color: #64748b;
+}
+
+/* HERO */
+
+.about-hero h1 span {
+  color: #0aaa68;
+}
+
+/* BUTTONS */
+
+.about-primary-btn,
+.about-primary-btn:visited {
+  color: #ffffff;
+}
+
+.about-secondary-btn,
+.about-secondary-btn:visited {
+  color: #0aaa68;
+}
+
+/* STEP NUMBERS */
+
+.about-step span {
+  color: #ffffff;
+}
+
+/* GREEN CTA SECTION */
+
+.about-cta,
+.about-cta h2,
+.about-cta p {
+  color: #ffffff;
+}
+
+.about-cta a,
+.about-cta a:visited {
+  color: #0aaa68;
+}
+
+/* LABELS */
+
+.about-label {
+  color: #0aaa68;
+}

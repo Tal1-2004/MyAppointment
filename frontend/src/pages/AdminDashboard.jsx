@@ -4,6 +4,8 @@ import {
 } from "react";
 
 import "./AdminDashboard.css";
+import AdminContactMessages from "../components/AdminContactMessages";
+
 
 function AdminDashboard() {
   const [pendingDoctors, setPendingDoctors] =
@@ -28,6 +30,7 @@ function AdminDashboard() {
 
   const [activeSection, setActiveSection] =
     useState("overview");
+  const [unreadContactCount, setUnreadContactCount] = useState(0);
 
   const [loading, setLoading] =
     useState(true);
@@ -802,6 +805,23 @@ function AdminDashboard() {
         >
           <span>▣</span>
           Appointments
+        </button>
+
+        <button
+          type="button"
+          className={
+            activeSection === "contact"
+              ? "active"
+              : ""
+          }
+          onClick={() => setActiveSection("contact")}
+        >
+          <span>✉</span>
+          Contact Messages
+
+          {unreadContactCount > 0 && (
+            <small>{unreadContactCount}</small>
+          )}
         </button>
       </nav>
 
@@ -1846,6 +1866,11 @@ function AdminDashboard() {
             )}
           </section>
         </section>
+      )}
+      {activeSection === "contact" && (
+        <AdminContactMessages
+          onUnreadChange={setUnreadContactCount}
+        />
       )}
     </main>
   );

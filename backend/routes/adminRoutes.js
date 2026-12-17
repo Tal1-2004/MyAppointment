@@ -23,6 +23,13 @@ const {
   adminOnly,
 } = require("../middleware/authMiddleware");
 
+const {
+  getContactMessages,
+  updateContactStatus,
+  deleteContactMessage,
+  replyToContactMessage,
+} = require("../controllers/contactController");
+
 const router = express.Router();
 
 // Vetëm admini mundet me përdor krejt routes poshtë
@@ -84,6 +91,34 @@ router.put(
 router.patch(
   "/services/:id/status",
   updateServiceStatus
+);
+
+// =========================
+// CONTACT MESSAGES
+// =========================
+
+// Get all messages
+router.get(
+  "/contact-messages",
+  getContactMessages
+);
+
+// Update message status
+router.patch(
+  "/contact-messages/:id/status",
+  updateContactStatus
+);
+
+// Delete message
+router.delete(
+  "/contact-messages/:id",
+  deleteContactMessage
+);
+
+// Admin reply to contact message
+router.post(
+  "/contact-messages/:id/reply",
+  replyToContactMessage
 );
 
 

@@ -115,13 +115,9 @@ function Navbar() {
           Appointments
         </a>
 
-        <a href="#about">
-          About Us
-        </a>
+        <a href="/about">About Us</a>
 
-        <a href="#contact">
-          Contact
-        </a>
+        <a href="/contact">Contact</a>
       </div>
 
       {/* ACTIONS */}

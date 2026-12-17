@@ -21,6 +21,7 @@ const messageRoutes =
   require("./routes/messageRoutes");
 const aiRoutes =
   require("./routes/aiRoutes");
+const contactRoutes = require("./routes/contactRoutes");
 
 const app = express();
 // ==============================
@@ -73,6 +74,7 @@ app.use(
   notificationRoutes
 );
 app.use("/api/services", serviceRoutes);
+app.use("/api/contact", contactRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Working");
@@ -101,3 +103,5 @@ mongoose
   .catch((error) => {
     console.error("MongoDB connection error:", error.message);
   });
+  console.log("EMAIL_USER loaded:", !!process.env.EMAIL_USER);
+console.log("EMAIL_PASS loaded:", !!process.env.EMAIL_PASS);

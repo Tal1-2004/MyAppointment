@@ -27,6 +27,8 @@ import VerifyTwoFactor from "./pages/VerifyTwoFactor";
 import Messages from "./pages/Messages";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import AboutUs from "./pages/AboutUs";
+import ContactUs from "./pages/ContactUs";
 
 import MyHealthAssistant from "./components/MyHealthAssistant";
 
@@ -94,6 +96,26 @@ function App() {
         <Route
           path="/for-doctors"
           element={<ForDoctors />}
+        />
+
+        <Route
+          path="/about"
+          element={
+            <>
+              <Navbar />
+              <AboutUs />
+            </>
+          }
+        />
+
+        <Route
+          path="/contact"
+          element={
+            <>
+              <Navbar />
+              <ContactUs />
+            </>
+          }
         />
 
         
