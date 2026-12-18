@@ -205,68 +205,76 @@ function DoctorDashboard() {
   // =========================
 
   useEffect(() => {
-    const fetchNotifications =
-      async () => {
-        if (!token) {
-          setNotificationsLoading(false);
-          return;
+  if (!token) {
+    setNotificationsLoading(false);
+    return;
+  }
+
+  let active = true;
+  let requestRunning = false;
+
+  const fetchNotifications = async (initialLoad = false) => {
+    if (requestRunning) return;
+
+    requestRunning = true;
+
+    try {
+      if (initialLoad) {
+        setNotificationsLoading(true);
+      }
+
+      const response = await fetch(
+        "http://localhost:5000/api/notifications/doctor",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      );
 
-        try {
-          setNotificationsLoading(true);
+      if (!response.ok) return;
 
-          const response = await fetch(
-            "http://localhost:5000/api/notifications/doctor",
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
+      const data = await response.json();
 
-          const data =
-            await response.json();
+      if (active) {
+        setNotifications(data.notifications || []);
+        setUnreadCount(data.unreadCount || 0);
+      }
+    } catch (error) {
+      console.error("Load notifications error:", error);
+    } finally {
+      requestRunning = false;
 
-          if (!response.ok) {
-            console.error(
-              "Load notifications error:",
-              data.message
-            );
-            return;
-          }
+      if (active && initialLoad) {
+        setNotificationsLoading(false);
+      }
+    }
+  };
 
-          setNotifications(
-            data.notifications || []
-          );
+  fetchNotifications(true);
 
-          setUnreadCount(
-            data.unreadCount || 0
-          );
-        } catch (error) {
-          console.error(
-            "Load notifications error:",
-            error
-          );
-        } finally {
-          setNotificationsLoading(
-            false
-          );
-        }
-      };
+  const interval = setInterval(() => {
+    if (!document.hidden) {
+      fetchNotifications();
+    }
+  }, 10000);
 
-    fetchNotifications();
-  }, [token]);
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
 
   // =========================
 // LOAD UNREAD MESSAGES
 // =========================
 
 useEffect(() => {
-  const fetchUnreadMessages = async () => {
-    if (!token) {
-      return;
-    }
+  if (!token) return;
 
+  let active = true;
+
+  const fetchUnreadMessages = async () => {
     try {
       const response = await fetch(
         "http://localhost:5000/api/messages/conversations",
@@ -277,31 +285,23 @@ useEffect(() => {
         }
       );
 
-      const data = await response.json();
-
       if (!response.ok) {
-        console.error(
-          "Load unread messages error:",
-          data.message
-        );
-
         return;
       }
+
+      const data = await response.json();
 
       const totalUnread = (
         data.conversations || []
       ).reduce(
         (total, conversation) =>
-          total +
-          Number(
-            conversation.unreadCount || 0
-          ),
+          total + Number(conversation.unreadCount || 0),
         0
       );
 
-      setMessageUnreadCount(
-        totalUnread
-      );
+      if (active) {
+        setMessageUnreadCount(totalUnread);
+      }
     } catch (error) {
       console.error(
         "Load unread messages error:",
@@ -311,8 +311,17 @@ useEffect(() => {
   };
 
   fetchUnreadMessages();
-}, [token]);
 
+  const interval = setInterval(
+    fetchUnreadMessages,
+    10000
+  );
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
   // =========================
   // DATE HELPERS
   // =========================

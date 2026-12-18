@@ -819,3 +819,36 @@
     box-sizing: border-box;
   }
 }
+.public-profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.public-profile-message-btn {
+  padding: 13px 22px;
+  border: 1px solid #16a579;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #138765;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.public-profile-message-btn:hover {
+  background: #e9f8f2;
+}
+
+.public-profile-message-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.public-profile-message-error {
+  margin-top: 12px;
+  color: #dc2626;
+  font-size: 14px;
+}

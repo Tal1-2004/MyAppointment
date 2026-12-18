@@ -113,6 +113,82 @@ function PublicDoctorProfile() {
   };
 
   // =========================
+// MESSAGE DOCTOR
+// =========================
+
+const [messageError, setMessageError] = useState("");
+const [openingChat, setOpeningChat] = useState(false);
+
+const handleMessageDoctor = async () => {
+  const loggedInUser = JSON.parse(
+    localStorage.getItem("user") ||
+      sessionStorage.getItem("user") ||
+      "null"
+  );
+
+  const token =
+    localStorage.getItem("token") ||
+    sessionStorage.getItem("token");
+
+  if (!loggedInUser || !token) {
+    window.location.href = "/login";
+    return;
+  }
+
+  if (loggedInUser.role !== "patient") {
+    setMessageError("Only patients can message doctors.");
+    return;
+  }
+
+  try {
+    setOpeningChat(true);
+    setMessageError("");
+
+    const response = await fetch(
+      "http://localhost:5000/api/messages/conversations",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setMessageError(
+        data.message || "Could not load conversations."
+      );
+      return;
+    }
+
+    const conversation = (data.conversations || []).find(
+      (item) =>
+        String(item.doctor?._id) === String(doctor._id)
+    );
+
+    if (!conversation) {
+      setMessageError(
+        "Book an appointment with this doctor before sending a message."
+      );
+      return;
+    }
+
+    sessionStorage.setItem(
+      "selectedConversationId",
+      conversation._id
+    );
+
+    window.location.href = "/messages";
+  } catch (error) {
+    console.error("Open doctor chat error:", error);
+    setMessageError("Cannot connect to the server.");
+  } finally {
+    setOpeningChat(false);
+  }
+};
+
+  // =========================
   // REVIEW DATE
   // =========================
 
@@ -312,13 +388,30 @@ const availableDays = availabilityDays.filter(
               ● Verified doctor
             </p>
 
-            <button
-              type="button"
-              className="public-profile-book"
-              onClick={handleBook}
-            >
-              Book Appointment
-            </button>
+            <div className="public-profile-actions">
+              <button
+                type="button"
+                className="public-profile-book"
+                onClick={handleBook}
+              >
+                Book Appointment
+              </button>
+
+              <button
+                type="button"
+                className="public-profile-message-btn"
+                onClick={handleMessageDoctor}
+                disabled={openingChat}
+              >
+                {openingChat ? "Opening..." : "Message Doctor"}
+              </button>
+            </div>
+
+            {messageError && (
+              <p className="public-profile-message-error" role="alert">
+                {messageError}
+              </p>
+            )}
 
           </div>
         </section>

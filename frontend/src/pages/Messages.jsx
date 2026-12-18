@@ -261,97 +261,171 @@ function Messages() {
   }, [user?.id, user?.role, token]);
 
   // =========================
-  // LOAD MESSAGES
-  // =========================
+// AUTO REFRESH CONVERSATIONS
+// =========================
 
-  useEffect(() => {
-    if (
-      !selectedConversation?._id ||
-      !token
-    ) {
-      setMessages([]);
-      return;
+useEffect(() => {
+  if (!token) return;
+
+  let active = true;
+  let requestRunning = false;
+
+  const refreshConversations = async () => {
+    if (requestRunning || document.hidden) return;
+
+    requestRunning = true;
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/messages/conversations",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      if (active) {
+        setConversations(data.conversations || []);
+      }
+    } catch (error) {
+      console.error(
+        "Refresh conversations error:",
+        error
+      );
+    } finally {
+      requestRunning = false;
     }
+  };
 
-    const loadMessages = async () => {
-      try {
+  const interval = setInterval(
+    refreshConversations,
+    5000
+  );
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
+
+// =========================
+// LOAD MESSAGES - AUTO REFRESH
+// =========================
+
+useEffect(() => {
+  const conversationId = selectedConversation?._id;
+
+  if (!conversationId || !token) {
+    setMessages([]);
+    return;
+  }
+
+  let active = true;
+  let requestRunning = false;
+
+  const loadMessages = async (initialLoad = false) => {
+    if (requestRunning) return;
+
+    requestRunning = true;
+
+    try {
+      if (initialLoad) {
         setMessagesLoading(true);
-        setMessage("");
+      }
 
-        const response = await fetch(
-          `http://localhost:5000/api/messages/conversations/${selectedConversation._id}/messages`,
+      const response = await fetch(
+        `http://localhost:5000/api/messages/conversations/${conversationId}/messages`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (initialLoad && active) {
+          setMessage("Could not load messages.");
+        }
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!active) return;
+
+      setMessages(data.messages || []);
+
+      const hasUnreadMessages = (data.messages || []).some(
+        (chatMessage) => {
+          const senderId =
+            chatMessage.sender?._id ||
+            chatMessage.sender;
+
+          const myId = user?.id || user?._id;
+
+          return (
+            String(senderId) !== String(myId) &&
+            !chatMessage.isRead
+          );
+        }
+      );
+
+      if (hasUnreadMessages) {
+        const readResponse = await fetch(
+          `http://localhost:5000/api/messages/conversations/${conversationId}/read`,
           {
+            method: "PATCH",
             headers: {
-              Authorization:
-                `Bearer ${token}`,
+              Authorization: `Bearer ${token}`,
             },
           }
         );
 
-        const data =
-          await response.json();
-
-        if (!response.ok) {
-          setMessage(
-            data.message ||
-              "Could not load messages."
-          );
-
-          return;
-        }
-
-        setMessages(
-          data.messages || []
-        );
-
-        // Mark messages as read
-        const readResponse =
-          await fetch(
-            `http://localhost:5000/api/messages/conversations/${selectedConversation._id}/read`,
-            {
-              method: "PATCH",
-
-              headers: {
-                Authorization:
-                  `Bearer ${token}`,
-              },
-            }
-          );
-
-        if (readResponse.ok) {
-          setConversations(
-            (current) =>
-              current.map(
-                (conversation) =>
-                  conversation._id ===
-                  selectedConversation._id
-                    ? {
-                        ...conversation,
-                        unreadCount: 0,
-                      }
-                    : conversation
-              )
+        if (readResponse.ok && active) {
+          setConversations((current) =>
+            current.map((conversation) =>
+              conversation._id === conversationId
+                ? { ...conversation, unreadCount: 0 }
+                : conversation
+            )
           );
         }
-      } catch (error) {
-        console.error(
-          "Load messages error:",
-          error
-        );
+      }
+    } catch (error) {
+      console.error("Load messages error:", error);
 
-        setMessage(
-          "Cannot connect to the server."
-        );
-      } finally {
+      if (initialLoad && active) {
+        setMessage("Cannot connect to the server.");
+      }
+    } finally {
+      requestRunning = false;
+
+      if (active && initialLoad) {
         setMessagesLoading(false);
       }
-    };
+    }
+  };
 
-    loadMessages();
-  }, [
-    selectedConversation?._id,
-    token,
-  ]);
+  loadMessages(true);
+
+  const interval = setInterval(() => {
+    if (!document.hidden) {
+      loadMessages();
+    }
+  }, 3000);
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [selectedConversation?._id, token]);
+
+  
 
   // =========================
   // SCROLL TO LAST MESSAGE
