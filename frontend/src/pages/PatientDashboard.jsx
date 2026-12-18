@@ -92,132 +92,214 @@ function PatientDashboard() {
     };
   }, []);
 
-  // =========================
-  // LOAD APPOINTMENTS
-  // =========================
+ // =========================
+// LOAD APPOINTMENTS - AUTO REFRESH
+// =========================
 
-  useEffect(() => {
-    const fetchAppointments = async () => {
-      if (!token) {
-        window.location.href = "/login";
+useEffect(() => {
+  if (!token) {
+    window.location.href = "/login";
+    return;
+  }
+
+  let active = true;
+  let requestRunning = false;
+
+  const fetchAppointments = async (initialLoad = false) => {
+    if (requestRunning) return;
+
+    requestRunning = true;
+
+    try {
+      if (initialLoad) {
+        setLoading(true);
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/appointments/patient`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        if (initialLoad && active) {
+          setMessage("Could not load appointments.");
+        }
         return;
       }
 
-      try {
-        setLoading(true);
+      const data = await response.json();
 
-        const response = await fetch(
-          `${API_URL}/api/appointments/patient`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          setMessage(data.message || "Could not load appointments.");
-          return;
-        }
-
+      if (active) {
         setAppointments(data.appointments || []);
-      } catch (error) {
-        console.error("Load patient appointments error:", error);
+        setMessage("");
+      }
+    } catch (error) {
+      console.error(
+        "Load patient appointments error:",
+        error
+      );
+
+      if (initialLoad && active) {
         setMessage("Cannot connect to the server.");
-      } finally {
+      }
+    } finally {
+      requestRunning = false;
+
+      if (active && initialLoad) {
         setLoading(false);
       }
-    };
+    }
+  };
 
-    fetchAppointments();
-  }, [token]);
+  fetchAppointments(true);
+
+  const interval = setInterval(() => {
+    if (!document.hidden) {
+      fetchAppointments();
+    }
+  }, 10000);
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
 
   // =========================
   // LOAD NOTIFICATIONS
   // =========================
 
-  useEffect(() => {
-    const fetchNotifications = async () => {
-      if (!token) {
-        setNotificationsLoading(false);
-        return;
+ useEffect(() => {
+  if (!token) {
+    setNotificationsLoading(false);
+    return;
+  }
+
+  let active = true;
+  let requestRunning = false;
+
+  const fetchNotifications = async (initialLoad = false) => {
+    if (requestRunning) return;
+
+    requestRunning = true;
+
+    try {
+      if (initialLoad) {
+        setNotificationsLoading(true);
       }
 
-      try {
-        setNotificationsLoading(true);
-
-        const response = await fetch(
-          `${API_URL}/api/notifications/patient`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          console.error(
-            "Load patient notifications error:",
-            data.message
-          );
-          return;
+      const response = await fetch(
+        `${API_URL}/api/notifications/patient`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      );
 
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      if (active) {
         setNotifications(data.notifications || []);
         setUnreadCount(data.unreadCount || 0);
-      } catch (error) {
-        console.error("Load patient notifications error:", error);
-      } finally {
+      }
+    } catch (error) {
+      console.error(
+        "Load patient notifications error:",
+        error
+      );
+    } finally {
+      requestRunning = false;
+
+      if (active && initialLoad) {
         setNotificationsLoading(false);
       }
-    };
+    }
+  };
 
-    fetchNotifications();
-  }, [token]);
+  fetchNotifications(true);
+
+  const interval = setInterval(() => {
+    if (!document.hidden) {
+      fetchNotifications();
+    }
+  }, 10000);
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
 
   // =========================
   // LOAD UNREAD MESSAGES
   // =========================
 
-  useEffect(() => {
-    const fetchUnreadMessages = async () => {
-      if (!token) return;
+ useEffect(() => {
+  if (!token) return;
 
-      try {
-        const response = await fetch(
-          `${API_URL}/api/messages/conversations`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+  let active = true;
+  let requestRunning = false;
 
-        const data = await response.json();
+  const fetchUnreadMessages = async () => {
+    if (requestRunning) return;
 
-        if (!response.ok) {
-          console.error("Load unread messages error:", data.message);
-          return;
+    requestRunning = true;
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/messages/conversations`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      );
 
-        const totalUnread = (data.conversations || []).reduce(
-          (total, conversation) =>
-            total + Number(conversation.unreadCount || 0),
-          0
-        );
+      if (!response.ok) return;
 
+      const data = await response.json();
+
+      const totalUnread = (
+        data.conversations || []
+      ).reduce(
+        (total, conversation) =>
+          total + Number(conversation.unreadCount || 0),
+        0
+      );
+
+      if (active) {
         setMessageUnreadCount(totalUnread);
-      } catch (error) {
-        console.error("Load unread messages error:", error);
       }
-    };
+    } catch (error) {
+      console.error(
+        "Load patient unread messages error:",
+        error
+      );
+    } finally {
+      requestRunning = false;
+    }
+  };
 
-    fetchUnreadMessages();
-  }, [token]);
+  fetchUnreadMessages();
+
+  const interval = setInterval(() => {
+    if (!document.hidden) {
+      fetchUnreadMessages();
+    }
+  }, 10000);
+
+  return () => {
+    active = false;
+    clearInterval(interval);
+  };
+}, [token]);
 
   // =========================
   // DATE HELPERS

@@ -1,81 +1,112 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import "./PatientAppointments.css";
+
+const API_URL = "http://localhost:5000";
 
 function PatientAppointments() {
   const token =
     localStorage.getItem("token") ||
     sessionStorage.getItem("token");
 
-  const [appointments, setAppointments] =
-    useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [cancellingId, setCancellingId] = useState(null);
+  const [openingChatId, setOpeningChatId] = useState(null);
 
-  const [activeFilter, setActiveFilter] =
-    useState("all");
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [message, setMessage] =
-    useState("");
-
-  const [cancellingId, setCancellingId] =
-    useState(null);
-
-  const [openingChatId, setOpeningChatId] =
-  useState(null);
+  // Prevent polling from overwriting a cancellation.
+  const cancellingRef = useRef(false);
+  const refreshRef = useRef(null);
 
   // =========================
-  // LOAD APPOINTMENTS
+  // LOAD APPOINTMENTS - AUTO REFRESH
   // =========================
 
   useEffect(() => {
-    const fetchAppointments = async () => {
-      if (!token) {
-        window.location.href = "/login";
-        return;
-      }
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
+
+    let active = true;
+    let requestRunning = false;
+    let controller = null;
+
+    const fetchAppointments = async (initialLoad = false) => {
+      if (requestRunning || cancellingRef.current) return;
+
+      requestRunning = true;
+      const requestController = new AbortController();
+      controller = requestController;
 
       try {
-        setLoading(true);
+        if (initialLoad) {
+          setLoading(true);
+          setMessage("");
+        }
 
         const response = await fetch(
-          "http://localhost:5000/api/appointments/patient",
+          `${API_URL}/api/appointments/patient`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            signal: requestController.signal,
           }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          setMessage(
-            data.message ||
-              "Could not load appointments."
-          );
-
+          if (initialLoad && active) {
+            setMessage(
+              data.message || "Could not load appointments."
+            );
+          }
           return;
         }
 
-        setAppointments(
-          data.appointments || []
-        );
+        if (active && !cancellingRef.current) {
+          setAppointments(data.appointments || []);
+        }
       } catch (error) {
-        console.error(
-          "Load patient appointments error:",
-          error
-        );
+        if (error.name !== "AbortError") {
+          console.error(
+            "Load patient appointments error:",
+            error
+          );
 
-        setMessage(
-          "Cannot connect to the server."
-        );
+          if (initialLoad && active) {
+            setMessage("Cannot connect to the server.");
+          }
+        }
       } finally {
-        setLoading(false);
+        requestRunning = false;
+
+        if (active && initialLoad) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchAppointments();
+    refreshRef.current = () => fetchAppointments();
+
+    fetchAppointments(true);
+
+    const interval = setInterval(() => {
+      if (!document.hidden && !cancellingRef.current) {
+        fetchAppointments();
+      }
+    }, 10000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      controller?.abort();
+      refreshRef.current = null;
+    };
   }, [token]);
 
   // =========================
@@ -83,15 +114,18 @@ function PatientAppointments() {
   // =========================
 
   const cancelAppointment = async (id) => {
+    if (cancellingRef.current) return;
+
+    cancellingRef.current = true;
+
     try {
       setCancellingId(id);
       setMessage("");
 
       const response = await fetch(
-        `http://localhost:5000/api/appointments/${id}/cancel`,
+        `${API_URL}/api/appointments/${id}/cancel`,
         {
           method: "PATCH",
-
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -102,10 +136,8 @@ function PatientAppointments() {
 
       if (!response.ok) {
         setMessage(
-          data.message ||
-            "Could not cancel appointment."
+          data.message || "Could not cancel appointment."
         );
-
         return;
       }
 
@@ -120,80 +152,62 @@ function PatientAppointments() {
         )
       );
 
-      setMessage(
-        "Appointment cancelled successfully."
-      );
+      setMessage("Appointment cancelled successfully.");
     } catch (error) {
-      console.error(
-        "Cancel appointment error:",
-        error
-      );
-
-      setMessage(
-        "Cannot connect to the server."
-      );
+      console.error("Cancel appointment error:", error);
+      setMessage("Cannot connect to the server.");
     } finally {
+      cancellingRef.current = false;
       setCancellingId(null);
     }
   };
 
   // =========================
-// MESSAGE DOCTOR
-// =========================
+  // MESSAGE DOCTOR
+  // =========================
 
-const openDoctorChat = async (
-  appointmentId
-) => {
-  try {
-    setOpeningChatId(appointmentId);
-    setMessage("");
+  const openDoctorChat = async (appointmentId) => {
+    try {
+      setOpeningChatId(appointmentId);
+      setMessage("");
 
-    const response = await fetch(
-      "http://localhost:5000/api/messages/conversations",
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type":
-            "application/json",
-
-          Authorization:
-            `Bearer ${token}`,
-        },
-
-        body: JSON.stringify({
-          appointmentId,
-        }),
-      }
-    );
-
-    const data =
-      await response.json();
-
-    if (!response.ok) {
-      setMessage(
-        data.message ||
-          "Could not open conversation."
+      const response = await fetch(
+        `${API_URL}/api/messages/conversations`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ appointmentId }),
+        }
       );
 
-      return;
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(
+          data.message || "Could not open conversation."
+        );
+        return;
+      }
+
+      // Open the correct conversation in Messages.jsx.
+      if (data.conversation?._id) {
+        sessionStorage.setItem(
+          "selectedConversationId",
+          data.conversation._id
+        );
+      }
+
+      window.location.href = "/messages";
+    } catch (error) {
+      console.error("Open doctor chat error:", error);
+      setMessage("Cannot connect to the server.");
+    } finally {
+      setOpeningChatId(null);
     }
-
-    window.location.href =
-      "/messages";
-  } catch (error) {
-    console.error(
-      "Open doctor chat error:",
-      error
-    );
-
-    setMessage(
-      "Cannot connect to the server."
-    );
-  } finally {
-    setOpeningChatId(null);
-  }
-};
+  };
 
   // =========================
   // FILTERS
@@ -203,35 +217,86 @@ const openDoctorChat = async (
     activeFilter === "all"
       ? appointments
       : appointments.filter(
-          (appointment) =>
-            appointment.status ===
-            activeFilter
+          (appointment) => appointment.status === activeFilter
         );
 
   const getCount = (status) => {
-    if (status === "all") {
-      return appointments.length;
-    }
+    if (status === "all") return appointments.length;
 
     return appointments.filter(
-      (appointment) =>
-        appointment.status === status
+      (appointment) => appointment.status === status
     ).length;
   };
 
   // =========================
-  // DATE
+  // DATE HELPERS
   // =========================
 
   const formatDate = (dateValue) => {
-  return new Date(
-    dateValue
-  ).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-};
+    return new Date(dateValue).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+
+  const getLocalDateKey = (dateValue) => {
+    const date = new Date(dateValue);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const getDateLabel = (dateValue) => {
+    const dateKey = getLocalDateKey(dateValue);
+
+    const today = new Date();
+    const tomorrow = new Date();
+
+    tomorrow.setDate(today.getDate() + 1);
+
+    if (dateKey === getLocalDateKey(today)) return "Today";
+    if (dateKey === getLocalDateKey(tomorrow)) return "Tomorrow";
+
+    return new Date(dateValue).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  // =========================
+  // GROUP APPOINTMENTS BY DATE
+  // =========================
+
+  const groupedAppointments = filteredAppointments.reduce(
+    (groups, appointment) => {
+      const dateKey = getLocalDateKey(appointment.date);
+
+      if (!groups[dateKey]) {
+        groups[dateKey] = [];
+      }
+
+      groups[dateKey].push(appointment);
+
+      return groups;
+    },
+    {}
+  );
+
+  const sortedAppointmentGroups = Object.entries(groupedAppointments)
+    .sort(([firstDate], [secondDate]) =>
+      firstDate.localeCompare(secondDate)
+    )
+    .map(([date, items]) => ({
+      date,
+      appointments: [...items].sort((first, second) =>
+        (first.time || "").localeCompare(second.time || "")
+      ),
+    }));
 
   // =========================
   // DOCTOR NAME
@@ -258,12 +323,9 @@ const openDoctorChat = async (
         <div className="patient-appointments-header">
           <div>
             <p>Patient Account</p>
-
             <h1>My Appointments</h1>
-
             <span>
-              View and manage your medical
-              appointments.
+              View and manage your medical appointments.
             </span>
           </div>
 
@@ -271,8 +333,7 @@ const openDoctorChat = async (
             type="button"
             className="patient-appointments-home"
             onClick={() => {
-              window.location.href =
-                "/patient-dashboard";
+              window.location.href = "/patient-dashboard";
             }}
           >
             ← Dashboard
@@ -296,15 +357,10 @@ const openDoctorChat = async (
                   ? "patient-appointment-filter active"
                   : "patient-appointment-filter"
               }
-              onClick={() =>
-                setActiveFilter(value)
-              }
+              onClick={() => setActiveFilter(value)}
             >
               {label}
-
-              <span>
-                {getCount(value)}
-              </span>
+              <span>{getCount(value)}</span>
             </button>
           ))}
         </div>
@@ -312,7 +368,7 @@ const openDoctorChat = async (
         {/* MESSAGE */}
 
         {message && (
-          <div className="patient-appointments-message">
+          <div className="patient-appointments-message" role="status">
             {message}
           </div>
         )}
@@ -321,33 +377,20 @@ const openDoctorChat = async (
 
         {loading ? (
           <div className="patient-appointments-empty">
-            <h3>
-              Loading appointments...
-            </h3>
+            <h3>Loading appointments...</h3>
           </div>
-        ) : filteredAppointments.length ===
-          0 ? (
+        ) : filteredAppointments.length === 0 ? (
           <div className="patient-appointments-empty">
             <div>📅</div>
-
             <h3>
-              No{" "}
-              {activeFilter === "all"
-                ? ""
-                : activeFilter}{" "}
-              appointments
+              No {activeFilter === "all" ? "" : activeFilter} appointments
             </h3>
-
-            <p>
-              Your appointments will appear
-              here.
-            </p>
+            <p>Your appointments will appear here.</p>
 
             <button
               type="button"
               onClick={() => {
-                window.location.href =
-                  "/book-appointment";
+                window.location.href = "/book-appointment";
               }}
             >
               Book Appointment
@@ -355,147 +398,139 @@ const openDoctorChat = async (
           </div>
         ) : (
           <div className="patient-appointments-list">
-            {filteredAppointments.map(
-              (appointment) => (
-                <article
-                  key={appointment._id}
-                  className="patient-appointment-card"
-                >
 
-                  {/* DOCTOR */}
+            {/* DATE GROUPS */}
 
-                  <div className="patient-appointment-doctor">
-                    <div className="patient-doctor-avatar">
-                      {getDoctorName(
-                        appointment
-                      )
-                        .charAt(0)
-                        .toUpperCase()}
-                    </div>
+            {sortedAppointmentGroups.map((group) => (
+              <section
+                className="patient-appointment-date-group"
+                key={group.date}
+              >
+                <div className="patient-appointment-date-header">
+                  <div>
+                    <span>{getDateLabel(group.date)}</span>
 
-                    <div>
-                      <strong>
-                        {getDoctorName(
-                          appointment
-                        )}
-                      </strong>
+                    {["Today", "Tomorrow"].includes(
+                      getDateLabel(group.date)
+                    ) && (
+                      <strong>{formatDate(group.date)}</strong>
+                    )}
+                  </div>
 
-                      <span>
-                        {
-                          appointment.specialty
-                        }
-                      </span>
-                    </div>
+                  <small>
+                    {group.appointments.length}{" "}
+                    {group.appointments.length === 1
+                      ? "appointment"
+                      : "appointments"}
+                  </small>
+                </div>
 
-                    <span
-                      className={`patient-appointment-status patient-status-${appointment.status}`}
+                <div className="patient-appointment-date-list">
+                  {group.appointments.map((appointment) => (
+                    <article
+                      key={appointment._id}
+                      className="patient-appointment-card"
                     >
-                      {appointment.status}
-                    </span>
-                  </div>
+                      {/* DOCTOR */}
 
-                  {/* DETAILS */}
+                      <div className="patient-appointment-doctor">
+                        <div className="patient-doctor-avatar">
+                          {getDoctorName(appointment)
+                            .charAt(0)
+                            .toUpperCase()}
+                        </div>
 
-                  <div className="patient-appointment-details">
-                    <div>
-                      <span>Date</span>
+                        <div>
+                          <strong>
+                            {getDoctorName(appointment)}
+                          </strong>
+                          <span>{appointment.specialty}</span>
+                        </div>
 
-                      <strong>
-                        {formatDate(
-                          appointment.date
-                        )}
-                      </strong>
-                    </div>
+                        <span
+                          className={`patient-appointment-status patient-status-${appointment.status}`}
+                        >
+                          {appointment.status}
+                        </span>
+                      </div>
 
-                    <div>
-                      <span>Time</span>
+                      {/* DETAILS */}
 
-                      <strong>
-                        {appointment.time}
-                      </strong>
-                    </div>
+                      <div className="patient-appointment-details">
+                        <div>
+                          <span>Date</span>
+                          <strong>
+                            {formatDate(appointment.date)}
+                          </strong>
+                        </div>
 
-                    <div>
-                      <span>
-                        Booking ID
-                      </span>
+                        <div>
+                          <span>Time</span>
+                          <strong>{appointment.time}</strong>
+                        </div>
 
-                      <strong>
-                        {appointment._id}
-                      </strong>
-                    </div>
-                  </div>
+                        <div>
+                          <span>Booking ID</span>
+                          <strong>{appointment._id}</strong>
+                        </div>
+                      </div>
 
-                  {/* REASON */}
+                      {/* REASON */}
 
-                  <div className="patient-appointment-reason">
-                    <span>
-                      Reason for visit
-                    </span>
+                      <div className="patient-appointment-reason">
+                        <span>Reason for visit</span>
+                        <p>
+                          {appointment.reason?.trim()
+                            ? appointment.reason
+                            : "No reason was provided."}
+                        </p>
+                      </div>
 
-                    <p>
-                      {appointment.reason?.trim()
-                        ? appointment.reason
-                        : "No reason was provided."}
-                    </p>
-                  </div>
+                      {/* APPOINTMENT ACTIONS */}
 
-                  {/* APPOINTMENT ACTIONS */}
+                      {appointment.status !== "cancelled" && (
+                        <div className="patient-appointment-actions">
 
-            {appointment.status !== "cancelled" && (
-              <div className="patient-appointment-actions">
+                          {/* MESSAGE DOCTOR */}
 
-                {/* MESSAGE DOCTOR */}
+                          <button
+                            type="button"
+                            className="patient-message-doctor"
+                            disabled={
+                              openingChatId === appointment._id
+                            }
+                            onClick={() =>
+                              openDoctorChat(appointment._id)
+                            }
+                          >
+                            {openingChatId === appointment._id
+                              ? "Opening..."
+                              : "💬 Message Doctor"}
+                          </button>
 
-                <button
-                  type="button"
-                  className="patient-message-doctor"
-                  disabled={
-                    openingChatId ===
-                    appointment._id
-                  }
-                  onClick={() =>
-                    openDoctorChat(
-                      appointment._id
-                    )
-                  }
-                >
-                  {openingChatId ===
-                  appointment._id
-                    ? "Opening..."
-                    : "💬 Message Doctor"}
-                </button>
+                          {/* CANCEL APPOINTMENT */}
 
-                {/* CANCEL APPOINTMENT */}
-
-                {appointment.status ===
-                  "upcoming" && (
-                  <button
-                    type="button"
-                    className="patient-cancel-appointment"
-                    disabled={
-                      cancellingId ===
-                      appointment._id
-                    }
-                    onClick={() =>
-                      cancelAppointment(
-                        appointment._id
-                      )
-                    }
-                  >
-                    {cancellingId ===
-                    appointment._id
-                      ? "Cancelling..."
-                      : "Cancel Appointment"}
-                  </button>
-                )}
-
-              </div>
-            )}
-
-                </article>
-              )
-            )}
+                          {appointment.status === "upcoming" && (
+                            <button
+                              type="button"
+                              className="patient-cancel-appointment"
+                              disabled={cancellingId !== null}
+                              onClick={() =>
+                                cancelAppointment(appointment._id)
+                              }
+                            >
+                              {cancellingId === appointment._id
+                                ? "Cancelling..."
+                                : "Cancel Appointment"}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </div>

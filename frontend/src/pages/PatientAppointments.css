@@ -599,3 +599,56 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+/* Group appointments by date */
+
+.patient-appointment-date-group {
+  margin-bottom: 28px;
+}
+
+.patient-appointment-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #edf8f4;
+  border: 1px solid #cce9df;
+}
+
+.patient-appointment-date-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.patient-appointment-date-header span {
+  color: #116b53;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.patient-appointment-date-header strong {
+  color: #52635f;
+  font-size: 13px;
+}
+
+.patient-appointment-date-header small {
+  color: #53766b;
+  font-size: 13px;
+}
+
+.patient-appointment-date-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (max-width: 600px) {
+  .patient-appointment-date-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
