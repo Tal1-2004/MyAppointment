@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./DoctorAvailability.css";
 
 
@@ -29,6 +29,24 @@ function DoctorAvailability() {
   });
 
   const [message, setMessage] = useState("");
+
+  const [messageType, setMessageType] = useState("error");
+  const toastTimer = useRef(null);
+
+  const showToast = (text, type = "error") => {
+    clearTimeout(toastTimer.current);
+
+    setMessage(text);
+    setMessageType(type);
+
+    toastTimer.current = setTimeout(() => {
+      setMessage("");
+    }, 4000);
+  };
+
+  useEffect(() => {
+    return () => clearTimeout(toastTimer.current);
+  }, []);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [appointmentDuration, setAppointmentDuration] =
@@ -56,7 +74,7 @@ function DoctorAvailability() {
         const data = await response.json();
 
         if (!response.ok) {
-          setMessage(
+          showToast(
             data.message ||
               "Could not load saved availability."
           );
@@ -73,7 +91,7 @@ function DoctorAvailability() {
         });
 
         if (!currentDoctor) {
-          setMessage("Doctor profile was not found.");
+          showToast("Doctor profile was not found.");
           return;
         }
 
@@ -117,7 +135,7 @@ function DoctorAvailability() {
           error
         );
 
-        setMessage(
+        showToast(
           "Cannot load saved availability from the server."
         );
       } finally {
@@ -251,50 +269,41 @@ function DoctorAvailability() {
   // ADD PERIOD AFTER BREAK
   // =========================
 
-  const handleAddSecondPeriod = (day) => {
-    setMessage("");
+ const handleAddSecondPeriod = (day) => {
+  setMessage("");
 
-    setAvailability((current) => {
-      const dayData = current[day];
+  const dayData = availability[day];
 
-      if (dayData.periods.length >= 2) {
-        return current;
-      }
+  if (dayData.periods.length >= 2) {
+    return;
+  }
 
-      const firstPeriod = dayData.periods[0];
+  const firstPeriod = dayData.periods[0];
 
-      if (
-        !firstPeriod.startTime ||
-        !firstPeriod.endTime
-      ) {
-        setMessage(
-          `Complete the first working period for ${
-            day.charAt(0).toUpperCase() +
-            day.slice(1)
-          } before adding hours after the break.`
-        );
+  if (!firstPeriod.startTime || !firstPeriod.endTime) {
+    showToast(
+      `Complete the first working period for ${day} before adding hours after the break.`
+    );
+    return;
+  }
 
-        return current;
-      }
+  setAvailability((current) => {
+    const updated = { ...current };
 
-      return {
-        ...current,
-
-        [day]: {
-          ...dayData,
-
-          periods: [
-            ...dayData.periods,
-
-            {
-              startTime: "",
-              endTime: "",
-            },
-          ],
+    updated[day] = {
+      ...current[day],
+      periods: [
+        ...current[day].periods,
+        {
+          startTime: "",
+          endTime: "",
         },
-      };
-    });
-  };
+      ],
+    };
+
+    return updated;
+  });
+};
 
   // =========================
   // REMOVE SECOND PERIOD
@@ -430,7 +439,7 @@ function DoctorAvailability() {
       validateAvailability();
 
     if (validationMessage) {
-      setMessage(validationMessage);
+      showToast(validationMessage);
       return;
     }
 
@@ -457,7 +466,7 @@ function DoctorAvailability() {
       const data = await response.json();
 
       if (!response.ok) {
-        setMessage(
+        showToast(
           data.message ||
             "Could not save availability."
         );
@@ -475,14 +484,14 @@ function DoctorAvailability() {
       }
 
       // Pas ruajtjes dërgoje doktorin te profili
-      window.location.href = "/doctor-dashboard";
+      showToast("Availability updated successfully!", "success");
     } catch (error) {
       console.error(
         "Save availability error:",
         error
       );
 
-      setMessage(
+      showToast(
         "Cannot connect to the server."
       );
     } finally {
@@ -496,6 +505,24 @@ function DoctorAvailability() {
 
   return (
     <main className="availability-page">
+
+      {message && (
+        <div
+          className={`availability-toast ${messageType}`}
+          role="alert"
+        >
+          <span>{message}</span>
+
+          <button
+            type="button"
+            onClick={() => setMessage("")}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="availability-card">
 
         {/* HEADER */}
@@ -763,14 +790,6 @@ function DoctorAvailability() {
             );
           })}
         </div>
-
-        {/* MESSAGE */}
-
-        {message && (
-          <div className="availability-message">
-            {message}
-          </div>
-        )}
 
         {/* SAVE */}
 

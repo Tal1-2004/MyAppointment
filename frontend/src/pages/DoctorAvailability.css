@@ -757,3 +757,61 @@
     grid-template-columns: 1fr;
   }
 }
+.availability-toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  max-width: 420px;
+  padding: 15px 20px;
+  border-radius: 12px;
+
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  animation: toastSlideIn 0.25s ease-out;
+}
+
+.availability-toast.success {
+  background: #15803d;
+}
+
+.availability-toast.error {
+  background: #dc2626;
+}
+
+.availability-toast button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .availability-toast {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
