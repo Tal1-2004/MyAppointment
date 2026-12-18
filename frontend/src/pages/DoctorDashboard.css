@@ -1348,3 +1348,68 @@
   min-width: 21px;
   height: 21px;
 }
+/* =========================
+   CLINIC LOCATION REMINDER
+========================= */
+
+.clinic-location-reminder {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  border: 1px solid #f2d39b;
+  border-radius: 14px;
+  background: #fff8e9;
+}
+
+.clinic-reminder-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.clinic-reminder-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.clinic-reminder-content h3 {
+  margin: 0 0 6px;
+  color: #8a5200;
+  font-size: 17px;
+}
+
+.clinic-reminder-content p {
+  margin: 0;
+  color: #755b31;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.clinic-reminder-button {
+  border: none;
+  border-radius: 9px;
+  padding: 12px 18px;
+  background: #b7791f;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.clinic-reminder-button:hover {
+  background: #925c12;
+}
+
+@media (max-width: 768px) {
+  .clinic-location-reminder {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .clinic-reminder-button {
+    width: 100%;
+    white-space: normal;
+  }
+}

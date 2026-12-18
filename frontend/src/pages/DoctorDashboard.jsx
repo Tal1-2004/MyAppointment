@@ -29,8 +29,10 @@ function DoctorDashboard() {
   const [message, setMessage] =
     useState("");
 
-    const [doctorId, setDoctorId] =
-  useState(null);
+  const [doctorId, setDoctorId] =
+    useState(null);
+
+  const [clinicLocation, setClinicLocation] = useState(null);
 
   const [reviews, setReviews] =
     useState([]);
@@ -134,6 +136,12 @@ function DoctorDashboard() {
           setDoctorId(
             data.doctor?.id || null
           );
+          setClinicLocation({
+            clinicName: data.doctor?.clinicName || "",
+            clinicAddress: data.doctor?.clinicAddress || "",
+            clinicLatitude: data.doctor?.clinicLatitude ?? null,
+            clinicLongitude: data.doctor?.clinicLongitude ?? null,
+          });
         } catch (error) {
           console.error(
             "Load doctor appointments error:",
@@ -647,6 +655,21 @@ useEffect(() => {
   };
 
   // =========================
+  // CLINIC LOCATION REMINDER
+  // =========================
+
+  const showClinicReminder =
+    !loading &&
+    verificationStatus === "approved" &&
+    clinicLocation !== null &&
+    (
+      !clinicLocation.clinicName.trim() ||
+      !clinicLocation.clinicAddress.trim() ||
+      clinicLocation.clinicLatitude === null ||
+      clinicLocation.clinicLongitude === null
+    );
+
+  // =========================
   // VERIFICATION TEXT
   // =========================
 
@@ -968,7 +991,7 @@ useEffect(() => {
 
         <section
           className={`verification-card verification-${verificationStatus}`}
-        >
+         >
           <div>
             <span className="verification-icon">
               {verificationStatus ===
@@ -999,6 +1022,36 @@ useEffect(() => {
             {verificationText}
           </span>
         </section>
+
+        {/* CLINIC LOCATION REMINDER */}
+
+      {showClinicReminder && (
+        <section className="clinic-location-reminder">
+          <div className="clinic-reminder-icon">
+            📍
+          </div>
+
+          <div className="clinic-reminder-content">
+            <h3>Complete your clinic location</h3>
+
+            <p>
+              Your clinic location is incomplete.
+              Add your clinic name, address and map
+              location so patients can find you easily.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="clinic-reminder-button"
+            onClick={() => {
+              window.location.href = "/doctor-profile?edit=clinic";
+            }}
+          >
+            Complete Clinic Location →
+          </button>
+        </section>
+      )}
 
         {/* STATISTICS */}
 

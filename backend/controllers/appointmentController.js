@@ -244,13 +244,18 @@ const getDoctorAppointments = async (
         });
 
     return res.status(200).json({
-      doctor: {
-        id: doctorProfile._id,
-        verificationStatus:
-          doctorProfile.verificationStatus,
-      },
-      appointments,
-    });
+  doctor: {
+    id: doctorProfile._id,
+    verificationStatus:
+      doctorProfile.verificationStatus,
+
+    clinicName: doctorProfile.clinicName || "",
+    clinicAddress: doctorProfile.clinicAddress || "",
+    clinicLatitude: doctorProfile.clinicLatitude ?? null,
+    clinicLongitude: doctorProfile.clinicLongitude ?? null,
+  },
+  appointments,
+});
   } catch (error) {
     console.error(
       "Get doctor appointments error:",

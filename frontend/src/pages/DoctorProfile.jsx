@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -65,6 +65,8 @@ function DoctorProfile() {
   const [message, setMessage] = useState("");
   const [specialtyOptions, setSpecialtyOptions] =
   useState([]);
+  const clinicSectionRef = useRef(null);
+  const clinicRedirectHandled = useRef(false);
 
   const [specialtiesLoading, setSpecialtiesLoading] =
     useState(true);
@@ -275,6 +277,38 @@ useEffect(() => {
 
   fetchDoctorProfile();
 }, [user?.id]);
+
+  // =========================
+  // AUTO EDIT CLINIC LOCATION
+  // =========================
+
+  useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("edit") !== "clinic") return;
+  if (loading || !doctor) return;
+
+  setEditing(true);
+}, [loading, doctor]);
+
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("edit") !== "clinic") return;
+  if (!editing || !doctor) return;
+  if (clinicRedirectHandled.current) return;
+
+  clinicRedirectHandled.current = true;
+
+  const timer = setTimeout(() => {
+    clinicSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, 300);
+
+  return () => clearTimeout(timer);
+}, [editing, doctor]);
 
   // =========================
   // FORM
@@ -1146,7 +1180,7 @@ useEffect(() => {
 
             {/* CLINIC NAME */}
 
-            <div className="profile-field">
+            <div className="profile-field" ref={clinicSectionRef}>
               <label>Clinic name</label>
 
               <input
@@ -1192,12 +1226,10 @@ useEffect(() => {
 
               <div className="clinic-map-wrapper">
                 <MapContainer
+                  key={editing ? "edit-map" : "view-map"}
                   center={
                     clinicPosition
-                      ? [
-                          clinicPosition.lat,
-                          clinicPosition.lng,
-                        ]
+                      ? [clinicPosition.lat, clinicPosition.lng]
                       : [42.6629, 21.1655]
                   }
                   zoom={clinicPosition ? 16 : 13}
@@ -1205,7 +1237,6 @@ useEffect(() => {
                     height: "350px",
                     width: "100%",
                   }}
-
                   dragging={editing}
                   touchZoom={editing}
                   doubleClickZoom={editing}
@@ -1215,7 +1246,7 @@ useEffect(() => {
                   zoomControl={editing}
                 >
                   <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
+                    attribution="&copy; OpenStreetMap contributors"
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   />
 
@@ -1229,7 +1260,7 @@ useEffect(() => {
 
               {editing && !clinicPosition && (
                 <small>
-                  📍 Select the clinic location on the map.
+                  Select the clinic location on the map.
                 </small>
               )}
 
